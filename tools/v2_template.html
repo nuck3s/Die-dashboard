@@ -210,8 +210,12 @@ details.more summary span{font-size:15px;color:var(--mut);font-weight:400}
 .gr+.gr{border-top:1px solid var(--line)}
 a.gr:hover{background:var(--sunk)}
 .gh{position:sticky;top:0;background:var(--sunk);font-size:12px;color:var(--mut);min-height:40px;z-index:1}
-.gh a{display:flex;flex-direction:column;align-items:center;line-height:1.1;text-decoration:none;color:var(--mut)}
-.gh a b{color:var(--ink);font:700 12px/1.1 var(--cond)}
+.gh button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;color:var(--mut);font-size:12px;white-space:nowrap}
+.gh button b{color:var(--ink);font:700 12px/1.1 var(--cond)}
+.gh button.r{align-items:flex-end;color:var(--ink);font-weight:700}
+.gh .gn{display:flex;gap:12px;align-items:center}
+.gh .gn button{flex-direction:row}
+.gh [aria-sort=ascending],.gh [aria-sort=descending]{color:var(--ink);font-weight:700}
 .gr .nm{display:flex;align-items:center;gap:6px;min-width:0;font:600 16px/1.2 var(--cond);font-stretch:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr .nm .rk{flex:none;transform:scale(.85)}
 .gr i{justify-self:center;width:12px;height:12px;border-radius:50%}
@@ -262,6 +266,9 @@ table.t{width:100%;border-collapse:collapse;background:var(--card);border:1px so
 table.t th{font-weight:400;color:var(--mut);font-size:13px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 table.t td{padding:9px 10px;border-top:1px solid var(--line)}
 table.t tr:first-child td{border-top:0}
+table.t th button{all:unset;cursor:pointer;color:var(--mut);font-size:13px}
+table.t th button:focus-visible,.gh button:focus-visible{outline:2px solid var(--olive);outline-offset:2px;border-radius:3px}
+table.t th[aria-sort=ascending] button,table.t th[aria-sort=descending] button{color:var(--ink);font-weight:600}
 table.t .r{text-align:right}
 table.t .bad{color:var(--bad)}
 .hist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -307,7 +314,7 @@ let M = null;
 /*MODEL*/
 const LATEST="9999-12-31";
 const ni=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
-const S={tab:"players",q:"",rank:0,sort:"htp",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",chart:"power",sheet:null,from:null};
+const S={tab:"players",q:"",rank:0,sort:"htp",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",gS:{k:"pct",d:1},eS:{k:"pos",d:1},chart:"power",sheet:null,from:null};
 try{ const s=JSON.parse(localStorage.getItem("die-v2b")||"{}"); ["sort","vsSort","chart"].forEach(k=>{ if(s[k]) S[k]=s[k]; }); }catch(e){}
 function remember(){ try{ localStorage.setItem("die-v2b",JSON.stringify({sort:S.sort,vsSort:S.vsSort,chart:S.chart})); }catch(e){} }
 
@@ -450,18 +457,24 @@ const evAbbr=t=>t.split(/\s+/).map(w=>w[0]).join("").toUpperCase().slice(0,3);
 function evGrid(){
   const C=EV.slice().sort((a,b)=>a.date.localeCompare(b.date));
   const R=M.visible.map(p=>{ const cells=C.map(e=>e.got[p.id]&&e.got[p.id].v>0?2:e.members.includes(p.id)?1:0); const of=cells.filter(c=>c).length, n=cells.filter(c=>c===2).length; return {p,cells,of,n,pct:of?n/of:null}; })
-    .filter(r=>r.of).sort((a,b)=>a.pct-b.pct||a.n-b.n||a.p.name.localeCompare(b.p.name,"en"));
-  const cols=`grid-template-columns:minmax(0,1fr) repeat(${C.length},26px) 44px`;
-  const hd=`<div class="gr gh" style="${cols}"><span>${R.length} players</span>${C.map(e=>`<a href="#${e.key}" title="${esc(e.label)}, ${short(e.date)}"><b>${evAbbr(e.type)}</b>${e.date.slice(8)}/${+e.date.slice(5,7)}</a>`).join("")}<span class="r">%</span></div>`;
+    .filter(r=>r.of);
+  const k=S.gS.k, d=S.gS.d, byName=(a,b)=>a.p.name.localeCompare(b.p.name,"en");
+  const key=r=>k==="name"?0:k==="pct"?r.pct:k==="rank"?r.p.rank:(c=>c===2?2:c===1?0:1)(r.cells[+k.slice(1)]);
+  R.sort((a,b)=>k==="name"?d*byName(a,b):(d*(key(a)-key(b))||(k==="pct"?d*(a.n-b.n):a.pct-b.pct)||byName(a,b)));
+  const cols=`grid-template-columns:minmax(0,1fr) repeat(${C.length},34px) 40px`;
+  const ar=x=>S.gS.k===x?(S.gS.d>0?" ▲":" ▼"):"", ap=x=>S.gS.k===x?(S.gS.d>0?"ascending":"descending"):"none";
+  const hd=`<div class="gr gh" style="${cols}"><span class="gn"><button type="button" data-gs="rank" aria-sort="${ap("rank")}">Rank${ar("rank")}</button><button type="button" data-gs="name" aria-sort="${ap("name")}">Name${ar("name")}</button><span>${R.length}</span></span>${C.map((e,i)=>`<button type="button" data-gs="e${i}" aria-sort="${ap("e"+i)}" title="Sort by ${esc(e.label)}, ${short(e.date)}"><b>${evAbbr(e.type)}${ar("e"+i)}</b>${e.date.slice(8)}/${+e.date.slice(5,7)}</button>`).join("")}<button type="button" class="r" data-gs="pct" aria-sort="${ap("pct")}">%${ar("pct")}</button></div>`;
   const ic=["<i class=\"c0\" title=\"Not counted\"></i>","<i class=\"c1\" title=\"Absent\"></i>","<i class=\"c2\" title=\"Took part\"></i>"];
-  return `<p class="count">One line per player, events from oldest to newest. Filled dot: took part. Red ring: absent. Dash: not counted (not planned, or not in the alliance yet).</p><div class="grid">`+hd+R.map(r=>`<a class="gr" style="${cols}" href="#${r.p.id}"><span class="nm">${rkb(r.p.rank)}${esc(r.p.name)}</span>${r.cells.map(c=>ic[c]).join("")}<span class="r${r.pct<.6?" lo":""}">${Math.round(r.pct*100)}</span></a>`).join("")+`</div>`;
+  return `<p class="count">Tap a column header to sort, tap again to reverse. Events from oldest to newest. Filled dot: took part. Red ring: absent. Dash: not counted (not planned, or not in the alliance yet).</p><div class="grid">`+hd+R.map(r=>`<a class="gr" style="${cols}" href="#${r.p.id}"><span class="nm">${rkb(r.p.rank)}${esc(r.p.name)}</span>${r.cells.map(c=>ic[c]).join("")}<span class="r${r.pct<.6?" lo":""}">${Math.round(r.pct*100)}</span></a>`).join("")+`</div>`;
 }
 function eventSheet(e){
-  const rows=Object.entries(e.got).sort((a,b)=>a[1].pos-b[1].pos);
+  const k=S.eS.k, d=S.eS.d;
+  const rows=Object.entries(e.got).sort((a,b)=>k==="name"?d*M.byId[a[0]].name.localeCompare(M.byId[b[0]].name,"en"):k==="v"?d*(a[1].v-b[1].v)||a[1].pos-b[1].pos:d*(a[1].pos-b[1].pos));
+  const ar=x=>k===x?(d>0?" ▲":" ▼"):"", th=(x,l,c)=>`<th${c?` class="${c}"`:""} aria-sort="${k===x?(d>0?"ascending":"descending"):"none"}"><button type="button" data-es="${x}" data-ek="${e.key}">${l}${ar(x)}</button></th>`;
   const miss=e.members.filter(id=>!(e.got[id]&&e.got[id].v>0)).map(id=>M.byId[id]);
   const res=id=>e.planned&&!e.planned.includes(id)?` <small style="color:var(--mut)">reserve</small>`:"";
   return head(`<h2 id="pName">${esc(e.label)}</h2><div class="rkl">${evLine(e)}</div>${e.result?`<p class="aka">${esc(e.result)}</p>`:""}`)+
-    `<div class="psec"><h3>Ranking <span>${esc(e.unit)}</span></h3><table class="t"><tbody>${rows.map(([id,g])=>`<tr><td style="width:2.5em;color:var(--mut)">${g.pos}</td><td><a href="#${id}">${esc(M.byId[id].name)}</a>${res(id)}</td><td class="r">${ni.format(g.v)}</td></tr>`).join("")}</tbody></table></div>`+
+    `<div class="psec"><h3>Ranking <span>${esc(e.unit)}</span></h3><table class="t"><thead><tr>${th("pos","#")}${th("name","Player")}${th("v",esc(e.unit),"r")}</tr></thead><tbody>${rows.map(([id,g])=>`<tr><td style="width:2.5em;color:var(--mut)">${g.pos}</td><td><a href="#${id}">${esc(M.byId[id].name)}</a>${res(id)}</td><td class="r">${ni.format(g.v)}</td></tr>`).join("")}</tbody></table></div>`+
     (miss.length?`<div class="psec"><h3>${e.planned?"Planned but absent":"Did not take part"} <span>${miss.length}</span></h3><ul class="hist">${miss.map(p=>`<li><a href="#${p.id}">${esc(p.name)}</a>${rkb(p.left?0:p.rank)}</li>`).join("")}</ul></div>`:"");
 }
 
@@ -532,6 +545,10 @@ function closeSheet(){ if(inApp) history.back(); else location.hash=S.tab; }
 window.addEventListener("hashchange",()=>{ inApp=true; route(); });
 
 /* ---------- events binding ---------- */
+document.addEventListener("click",ev=>{
+  const g=ev.target.closest("[data-gs]"); if(g){ const x=g.dataset.gs; S.gS=S.gS.k===x?{k:x,d:-S.gS.d}:{k:x,d:x==="pct"||x==="name"?1:-1}; renderEvents(); const b=document.querySelector(`[data-gs="${x}"]`); if(b) b.focus({preventScroll:true}); return; }
+  const t=ev.target.closest("[data-es]"); if(t){ const x=t.dataset.es, e=EV.find(z=>z.key===t.dataset.ek); S.eS=S.eS.k===x?{k:x,d:-S.eS.d}:{k:x,d:x==="v"?-1:1}; const sc=panel.scrollTop; panel.innerHTML=eventSheet(e); panel.scrollTop=sc; const b=panel.querySelector(`[data-es="${x}"]`); if(b) b.focus({preventScroll:true}); }
+});
 $("#q").addEventListener("input",e=>{ S.q=e.target.value.trim(); renderPlayers(); });
 $("#sort").value=S.sort;
 $("#sort").addEventListener("change",e=>{ S.sort=e.target.value; remember(); renderPlayers(); });
