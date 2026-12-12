@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DiE · Player tracker v2</title>
-<meta name="claude:search" content="Roster tracker for a mobile strategy game alliance. Browse members, open a player sheet with power history, daily VS scores against the 20 M daily line, rank changes and event participation. Mobile-first app layout with a bottom tab bar, olive and hazard-yellow colours.">
+<meta name="claude:search" content="Roster tracker for a mobile strategy game alliance. Browse members, open a player sheet with power history, daily VS scores against the 20 M daily line, rank changes and event participation. Mobile-first app layout with a bottom tab bar, light blue colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
-/* Plan: olive field (dominant) on white/night ground, hazard yellow only for the 20 M line and the active tab, red for misses.
+/* Plan: mid-blue band on a pale blue ground, orange only for the threshold line and the active tab, red for misses.
    Saira at 75% width for names and numbers, 100% for text. Signature: the 5-day VS bars with the 20 M line. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#F4F5F0,#12150D);--card:light-dark(#FFFFFF,#1B2014);--sunk:light-dark(#E8EBE0,#0D0F09);
-  --ink:light-dark(#1C2114,#EDF0E4);--mut:light-dark(#5A6150,#A3AB94);--line:light-dark(#D5D9CB,#2D3424);
-  --olive:light-dark(#3E4A1F,#2B3416);--olive-ink:#F2F4EA;--haz:#F5C400;--haz-ink:light-dark(#8A6D00,#F5C400);
-  --bad:light-dark(#B8321E,#F0795F);--good:light-dark(#2E7343,#7CCB92);--pow:light-dark(#2F5874,#8DBBD8);--htp:light-dark(#8A5410,#E4AA5C);
-  --r5:light-dark(#7A5B00,#E9C55A);--r4:light-dark(#2F5874,#8DBBD8);--r3:light-dark(#2E7343,#7CCB92);--r2:light-dark(#86592B,#D9A774);--r1:light-dark(#6A7064,#A3AB94);
+  --bg:light-dark(#EEF4FA,#17222E);--card:light-dark(#FFFFFF,#1F2D3B);--sunk:light-dark(#E1EBF4,#132029);
+  --ink:light-dark(#16283A,#E6EEF6);--mut:light-dark(#5A6D80,#9FB2C4);--line:light-dark(#D0DCE7,#30445A);
+  --olive:light-dark(#3374B5,#2A5D8F);--olive-ink:#FFFFFF;--haz:#FF9F1C;--haz-ink:light-dark(#A85F00,#FFB54D);
+  --bad:light-dark(#C2362B,#FF8A7A);--good:light-dark(#1F7A52,#6FD3A0);--pow:light-dark(#3374B5,#8CC2F0);--htp:light-dark(#6A4FB0,#B9A4F2);
+  --r5:light-dark(#A2700A,#F0C15C);--r4:light-dark(#6A4FB0,#B9A4F2);--r3:light-dark(#1F7A86,#6FCBD6);--r2:light-dark(#4F79A8,#97B9DE);--r1:light-dark(#7C8896,#9FB2C4);
   --cond:"Saira",system-ui,sans-serif;--nav:64px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -122,7 +122,7 @@ select{height:46px;border-radius:10px;border:1px solid var(--line);background:va
   <div class="ctl">
     <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search a player or a former name" aria-label="Search players" autocomplete="off"></label>
     <select id="sort" aria-label="Sort by">
-      <option value="power">Power</option><option value="htp">Highest team power</option><option value="vs">VS this week</option><option value="gain">Power gained</option><option value="name">Name</option>
+      <option value="htp">Highest team power</option><option value="power">Power</option><option value="vs">VS this week</option><option value="gain">Power gained</option><option value="name">Name</option>
     </select>
   </div>
   <div class="chips" id="rkChips" role="group" aria-label="Filter by rank"></div>
@@ -135,13 +135,12 @@ select{height:46px;border-radius:10px;border:1px solid var(--line);background:va
 .strip div{background:var(--card);padding:10px 12px}
 .strip b{display:block;font:700 22px/1.1 var(--cond);font-stretch:75%}
 .strip span{font-size:13px;color:var(--mut)}
-.vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"rk nm t" "big big big";gap:6px 12px;align-items:center;padding:12px 14px;text-decoration:none}
+.vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto 76px;gap:10px;align-items:center;padding:8px 14px;text-decoration:none;min-height:48px}
 .vrow:hover{background:var(--sunk)}
-.vrow .nm{grid-area:nm;font:600 18px/1.2 var(--cond);font-stretch:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vrow .t{grid-area:t;font:700 19px/1 var(--cond);font-stretch:75%;text-align:right}
-.vrow .t small{display:block;font:400 13px var(--cond);color:var(--mut)}
-.vrow .bigbars{grid-area:big}
-@media(min-width:720px){.vrow{grid-template-columns:34px minmax(0,180px) minmax(0,1fr) 100px;grid-template-areas:"rk nm big t"}}
+.vrow .nm{font:600 17px/1.2 var(--cond);font-stretch:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .nm small{display:block;font:400 13px/1.2 var(--cond);color:var(--bad)}
+.vrow .t{font:700 17px/1 var(--cond);font-stretch:75%;text-align:right}
+.vrow .t.lo{color:var(--bad)}
 .bigbars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .bigbars .day{display:flex;flex-direction:column;gap:3px}
 .bigbars .col{height:44px;position:relative;background:var(--sunk);border-radius:4px;overflow:hidden}
@@ -165,6 +164,7 @@ select{height:46px;border-radius:10px;border:1px solid var(--line);background:va
   </div>
   <div class="chips" id="vsChips" role="group" aria-label="Filter"></div>
   <p class="legend"><span><i></i>20 M daily line</span><span><i class="r"></i>Day under 20 M</span></p>
+  <p class="count" id="vsCount"></p>
   <ul class="list" id="vsList"></ul>
 </section>
 
@@ -253,6 +253,20 @@ table.t .bad{color:var(--bad)}
 .hist li+li{border-top:1px solid var(--line)}
 .hist .move .rk{width:30px;height:22px;font-size:13px}
 @media(min-width:960px){.sheet .panel{width:560px}}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wk details+details{border-top:1px solid var(--line)}
+.wk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:60px minmax(0,1fr) 64px;grid-template-areas:"l b t" "l m m";gap:2px 10px;align-items:center;padding:10px 12px;min-height:52px}
+.wk summary::-webkit-details-marker{display:none}
+.wk details[open] summary{background:var(--sunk)}
+.wl{grid-area:l;font-weight:600;white-space:nowrap}
+.wb{grid-area:b;height:10px;background:var(--sunk);border-radius:5px;position:relative}
+.wb i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--pow);border-radius:5px}
+.wb i.lo{background:var(--bad)}
+.wb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--haz)}
+.wt{grid-area:t;text-align:right;font:700 17px var(--cond);font-stretch:75%}
+.wt.lo,.wm.lo{color:var(--bad)}
+.wm{grid-area:m;font-size:13px;color:var(--mut)}
+.wd{padding:10px 12px 12px}
 </style>
 <div class="sheet" id="sheet" aria-hidden="true">
   <div class="scrim" id="scrim"></div>
@@ -276,9 +290,9 @@ let ui = {vsWeek:null};
 let M = null;
 /*MODEL*/
 const LATEST="9999-12-31";
-const S={tab:"players",q:"",rank:0,sort:"power",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",chart:"power",sheet:null,from:null};
-try{ const s=JSON.parse(localStorage.getItem("die-v2")||"{}"); ["sort","vsSort","chart"].forEach(k=>{ if(s[k]) S[k]=s[k]; }); }catch(e){}
-function remember(){ try{ localStorage.setItem("die-v2",JSON.stringify({sort:S.sort,vsSort:S.vsSort,chart:S.chart})); }catch(e){} }
+const S={tab:"players",q:"",rank:0,sort:"htp",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",chart:"power",sheet:null,from:null};
+try{ const s=JSON.parse(localStorage.getItem("die-v2b")||"{}"); ["sort","vsSort","chart"].forEach(k=>{ if(s[k]) S[k]=s[k]; }); }catch(e){}
+function remember(){ try{ localStorage.setItem("die-v2b",JSON.stringify({sort:S.sort,vsSort:S.vsSort,chart:S.chart})); }catch(e){} }
 
 touch();
 const W = M.vsWeeks[M.vsWeeks.length-1];
@@ -351,16 +365,15 @@ function renderVS(){
   const rows=M.visible.map(p=>({p,v:vsPlayer(w,p.id),ign:isIgnored(p.id)}));
   const ok=rows.filter(r=>r.p.rank<=3&&!r.ign&&missDays(r.v).length===0).length, elig=rows.filter(r=>r.p.rank<=3&&!r.ign).length;
   $("#vsSub").textContent=ent.length?`Days entered: ${ent[0]}${ent.length>1?"–"+ent[ent.length-1]:""}`:"No days entered for this week";
-  $("#vsStrip").innerHTML=`<div><b>${val(rows.reduce((a,r)=>a+r.v.total,0))}</b><span>Alliance total</span></div><div><b>${ok} / ${elig}</b><span>R1–R3 at 20 M every day</span></div><div><b>${rows.filter(r=>r.v.never).length}</b><span>Not in any ranking</span></div>`;
-  const F=[["all","All"],["miss","Under 20 M on a day"],["ok","20 M every day"]];
+  $("#vsStrip").innerHTML=`<div><b>${val(rows.reduce((a,r)=>a+r.v.total,0))}</b><span>Alliance total</span></div><div><b>${ok} / ${elig}</b><span>R1–R3 at 20 M every day</span></div><div><b>${rows.filter(r=>r.v.total<100).length}</b><span>Under 100 M Mon–Fri</span></div>`;
+  const F=[["all","All"],["miss","Under 20 M on a day"],["low","Under 100 M Mon–Fri"]];
   $("#vsChips").innerHTML=F.map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${S.vsF===k}">${l}</button>`).join("");
-  let L=rows.filter(r=>match(r.p,S.vq)&&(S.vsF==="all"||(S.vsF==="miss")===(missDays(r.v).length>0)));
+  let L=rows.filter(r=>match(r.p,S.vq)&&(S.vsF==="all"||(S.vsF==="miss"?missDays(r.v).length>0:r.v.total<100)));
   if(S.vsSort==="name") L.sort((a,b)=>a.p.name.localeCompare(b.p.name,"en"));
   else if(S.vsSort==="min") L.sort((a,b)=>minDay(a.v)-minDay(b.v));
   else L.sort((a,b)=>b.v.total-a.v.total);
-  const cap=Math.max(60,...L.flatMap(r=>SCORE_DAYS.map(d=>r.v.days[d]||0)).slice(0,1e4));
-  const capR=Math.min(cap,220);
-  $("#vsList").innerHTML=L.length?L.map(r=>`<li><a class="vrow" href="#${r.p.id}">${rkb(r.p.rank)}<span class="nm">${esc(r.p.name)}</span><span class="t">${val(r.v.total)}<small>${missDays(r.v).length?`<span class="down">${missDays(r.v).length} day${missDays(r.v).length>1?"s":""} under</span>`:"total"}</small></span>${bigBars(r.v,capR)}</a></li>`).join(""):`<li class="empty">No player in this filter.</li>`;
+  $("#vsCount").textContent=L.length+" player"+(L.length===1?"":"s");
+  $("#vsList").innerHTML=L.length?L.map(r=>{ const m=missDays(r.v); return `<li><a class="vrow" href="#${r.p.id}">${rkb(r.p.rank)}<span class="nm">${esc(r.p.name)}${m.length?`<small>${m.length===5?"Under 20 M every day":"Under 20 M: "+m.map(d=>d.slice(0,2)).join(" ")}</small>`:""}</span>${bars(r.v)}<span class="t${r.v.total<100?" lo":""}">${val(r.v.total)}</span></a></li>`; }).join(""):`<li class="empty">No player in this filter.</li>`;
 }
 
 /* ---------- Ranks ---------- */
@@ -439,16 +452,16 @@ function playerSheet(id){
   let h=head(`<h2 id="pName">${esc(p.name)}</h2><div class="rkl">${p.left?"":rkb(p.rank)+" "+RANK_NAMES[p.rank]}${flags}</div>${x.aka.length?`<p class="aka">Also seen as ${x.aka.slice().reverse().map(esc).join(", ")}</p>`:""}`);
   const kpi=(l,m,pos)=>`<div class="kpi"><div class="l">${l}</div><div class="n">${val(m.v)}<small>${unit(m.v)}</small></div><div class="s">${m.delta!=null?delta(m.delta)+" since "+short(m.pd):"No earlier reading"}${pos&&!p.left?`<br>#${pos[id]} of ${pos.n}`:""}</div></div>`;
   h+=`<div class="psec"><div class="kpis">${kpi("Power",x.pw,POS.pw)}${kpi("Highest team power",x.ht,POS.ht)}</div></div>`;
-  if(v&&!p.left&&v.ent.length){
-    const m=missDays(v), exempt=p.rank>=4||x.ign;
-    h+=`<div class="psec"><h3>VS ${wk(W)} <span>${val(v.total)} M total</span></h3>
-      <div class="verdict ${exempt?"":m.length?"bad":"good"}">${exempt?"Rank not affected by the VS rule.":m.length?"Under 20 M on "+m.join(", ")+".":"20 M or more every day entered."}</div>${bigBars(v)}</div>`;
-  }
   const s=M.series[id]||{power:[],htp:[]};
   h+=`<div class="psec"><h3>Progress</h3><div class="seg" role="group" aria-label="Chart"><button type="button" data-ch="power" aria-pressed="${S.chart==="power"}">Power</button><button type="button" data-ch="htp" aria-pressed="${S.chart==="htp"}">Highest team</button></div>
      <div class="chart">${chart(S.chart==="htp"?s.htp:s.power,S.chart==="htp"?"var(--htp)":"var(--pow)")}</div></div>`;
-  const weeks=M.vsWeeks.slice().reverse().map(w=>({w,v:vsPlayer(w,id)})).filter(r=>r.v.ent.length&&!r.v.never);
-  if(weeks.length) h+=`<div class="psec"><h3>VS history</h3><table class="t"><thead><tr><th>Week</th><th class="r">Total</th><th class="r">Days under 20 M</th></tr></thead><tbody>${weeks.map(r=>{ const m=missDays(r.v).length; return `<tr><td>${short(r.w)}</td><td class="r">${val(r.v.total)}</td><td class="r${m?" bad":""}">${m||"—"}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const weeks=M.vsWeeks.slice().reverse().map(w=>({w,v:vsPlayer(w,id)})).filter(r=>r.v.ent.length);
+  if(weeks.length&&!p.left||weeks.length){
+    const mx=Math.max(100,...weeks.map(r=>r.v.total)), exempt=p.rank>=4||x.ign;
+    h+=`<div class="psec"><h3>VS by week <span>tap a week for each day</span></h3><div class="wk">${weeks.map(r=>{ const m=missDays(r.v), lo=r.v.total<100;
+      return `<details><summary><span class="wl">${short(r.w)}</span><span class="wb"><i style="--w:${(r.v.total/mx*100).toFixed(1)}%" class="${lo?"lo":""}"></i><em style="left:${(100/mx*100).toFixed(1)}%"></em></span><span class="wt${lo?" lo":""}">${val(r.v.total)}</span><span class="wm${m.length?" lo":""}">${r.v.never?"Not ranked":m.length?m.length+" day"+(m.length>1?"s":"")+" under 20 M":"Every day ≥ 20 M"}</span></summary>
+        <div class="wd">${r.w>=NEW_RULE_FROM&&!exempt?`<div class="verdict ${m.length?"bad":"good"}">${m.length?"Under 20 M on "+m.join(", ")+".":"20 M or more every day entered."}</div>`:""}${bigBars(r.v)}</div></details>`; }).join("")}</div></div>`;
+  }
   const rh=M.vsWeeks.slice().reverse().map(w=>({w,l:(M.baseLog[w]||{})[id]})).filter(r=>r.l&&r.l.from!==r.l.to);
   if(rh.length) h+=`<div class="psec"><h3>Rank history</h3><ul class="hist">${rh.map(r=>`<li><span>${wk(r.w)}</span><span class="move">${rkb(r.l.from)}<span aria-hidden="true">›</span>${rkb(r.l.to)}</span></li>`).join("")}</ul></div>`;
   const pe=partOf(id,null);
