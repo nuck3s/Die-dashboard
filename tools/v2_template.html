@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DiE · Player tracker v2</title>
+<meta name="claude:search" content="Roster tracker for a mobile strategy game alliance. Browse members, open a player sheet with power history, daily VS scores against the 20 M daily line, rank changes and event participation. Mobile-first app layout with a bottom tab bar, olive and hazard-yellow colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+/* Plan: olive field (dominant) on white/night ground, hazard yellow only for the 20 M line and the active tab, red for misses.
+   Saira at 75% width for names and numbers, 100% for text. Signature: the 5-day VS bars with the 20 M line. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F4F5F0,#12150D);--card:light-dark(#FFFFFF,#1B2014);--sunk:light-dark(#E8EBE0,#0D0F09);
+  --ink:light-dark(#1C2114,#EDF0E4);--mut:light-dark(#5A6150,#A3AB94);--line:light-dark(#D5D9CB,#2D3424);
+  --olive:light-dark(#3E4A1F,#2B3416);--olive-ink:#F2F4EA;--haz:#F5C400;--haz-ink:light-dark(#8A6D00,#F5C400);
+  --bad:light-dark(#B8321E,#F0795F);--good:light-dark(#2E7343,#7CCB92);--pow:light-dark(#2F5874,#8DBBD8);--htp:light-dark(#8A5410,#E4AA5C);
+  --r5:light-dark(#7A5B00,#E9C55A);--r4:light-dark(#2F5874,#8DBBD8);--r3:light-dark(#2E7343,#7CCB92);--r2:light-dark(#86592B,#D9A774);--r1:light-dark(#6A7064,#A3AB94);
+  --cond:"Saira",system-ui,sans-serif;--nav:64px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--cond);font-variant-numeric:tabular-nums;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:2px solid var(--haz-ink);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-stretch:75%;line-height:1.05;margin:0}
+.c{font-stretch:75%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{background:var(--olive);color:var(--olive-ink);padding:calc(var(--safe-t) + 10px) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.tag{font:800 22px/1 var(--cond);font-stretch:75%;letter-spacing:.02em}
+.tag b{color:var(--haz)}
+.top .asof{font-size:13px;opacity:.85;margin-left:auto;text-align:right;line-height:1.2}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--olive);color:var(--olive-ink);padding-bottom:var(--safe-b);height:calc(var(--nav) + var(--safe-b))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:13px;font-weight:600;opacity:.72;position:relative;min-height:44px}
+nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{opacity:1}
+nav.tabs a[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--haz);border-radius:0 0 3px 3px}
+main{padding:16px 16px calc(var(--nav) + var(--safe-b) + 24px);max-width:980px;margin:0 auto}
+@media(min-width:960px){
+  nav.tabs{top:0;bottom:0;right:auto;width:200px;height:auto;grid-template-columns:1fr;grid-auto-rows:56px;align-content:start;padding:96px 0 0}
+  nav.tabs a{flex-direction:row;justify-content:flex-start;gap:12px;padding:0 24px;font-size:16px}
+  nav.tabs a[aria-current=page]::before{top:12px;bottom:12px;left:0;right:auto;width:4px;height:auto;border-radius:0 3px 3px 0}
+  header.top{padding-left:224px;z-index:40}
+  main{margin-left:200px;margin-right:auto;padding:24px 32px 48px;max-width:1020px}
+}
+.view[hidden]{display:none}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.vh h1{font-size:clamp(32px,7vw,44px);font-weight:800}
+.vh p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1 1 220px;position:relative}
+.search input{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px 0 40px;font-size:16px}
+.search svg{position:absolute;left:12px;top:13px;width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2}
+select{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-bottom:8px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mut);font-size:14px;margin:0 0 6px}
+.rk{display:inline-grid;place-items:center;width:34px;height:26px;border-radius:6px;font:700 14px/1 var(--cond);font-stretch:75%;color:var(--card);background:var(--r3);flex:none}
+.rk.r5{background:var(--r5)}.rk.r4{background:var(--r4)}.rk.r2{background:var(--r2)}.rk.r1{background:var(--r1)}.rk.r0{background:var(--line);color:var(--mut)}
+.up{color:var(--good)}.down{color:var(--bad)}
+.empty{padding:28px 16px;text-align:center;color:var(--mut);background:var(--card);border-radius:12px;border:1px dashed var(--line)}
+/* 5-day VS bars with the 20 M line */
+.bars{--line20:33.3%;display:inline-grid;grid-template-columns:repeat(5,1fr);gap:3px;align-items:end;position:relative;height:28px;width:62px;flex:none}
+.bars::after{content:"";position:absolute;left:-2px;right:-2px;bottom:var(--line20);height:2px;background:var(--haz);pointer-events:none}
+.bars i{display:block;height:var(--h);min-height:2px;background:var(--ink);border-radius:2px 2px 0 0;opacity:.82}
+.bars i.lo{background:var(--bad);opacity:1}
+.bars i.na{background:var(--line);height:2px;opacity:1}
+</style>
+
+<header class="top">
+  <span class="tag">[<b>DiE</b>] roster</span>
+  <span class="asof" id="asof"></span>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <a href="#players" data-tab="players"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>Players</a>
+  <a href="#vs" data-tab="vs"><svg viewBox="0 0 24 24"><path d="M4 20V11M9.3 20V6M14.7 20v-8M20 20V4"/><path d="M2 14h20" stroke-dasharray="2 2.5"/></svg>VS</a>
+  <a href="#ranks" data-tab="ranks"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V7z"/><path d="M8.5 12.5l2.4 2.4 4.6-5"/></svg>Ranks</a>
+  <a href="#events" data-tab="events"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5h3"/></svg>Events</a>
+</nav>
+
+<main>
+<style>
+.list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.list>li+li{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"rk nm v" "rk sub d";column-gap:12px;row-gap:2px;align-items:center;padding:10px 14px;text-decoration:none;min-height:60px}
+.row:hover{background:var(--sunk)}
+.row .rk{grid-area:rk}
+.row .nm{grid-area:nm;font:600 18px/1.2 var(--cond);font-stretch:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{font:400 13px var(--cond);color:var(--mut);margin-left:6px}
+.row .sub{grid-area:sub;display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;white-space:nowrap}
+.row .v{grid-area:v;text-align:right;font:700 19px/1.1 var(--cond);font-stretch:75%}
+.row .v small{font-weight:400;font-size:13px;color:var(--mut)}
+.row .d{grid-area:d;text-align:right;font-size:14px}
+.row.gone{opacity:.62}
+.thead{display:none}
+@media(min-width:720px){
+  .row,.thead{grid-template-columns:34px minmax(0,1fr) 110px 110px 150px;grid-template-areas:"rk nm v h b";}
+  .thead{display:grid;padding:8px 14px;color:var(--mut);font-size:13px;column-gap:12px;border-bottom:1px solid var(--line)}
+  .thead span:nth-child(n+3){text-align:right}
+  .row .sub{display:contents}
+  .row .sub .bx{grid-area:b;justify-self:end;display:flex;align-items:center;gap:8px}
+  .row .sub .alt{display:none}
+  .row .hcol{grid-area:h;display:block!important;text-align:right;font:600 17px/1.1 var(--cond);font-stretch:75%}
+  .row .hcol small,.row .v .dd{display:block!important;font:400 13px var(--cond)}
+  .row .v .u{display:none}
+  .row .d{display:none}
+}
+.row .hcol{display:none}
+.row .v .dd{display:none}
+.row .bx{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+.row .sub{gap:12px}
+</style>
+<section class="view" id="v-players">
+  <div class="vh"><div><h1>Players</h1><p id="plSum"></p></div></div>
+  <div class="ctl">
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search a player or a former name" aria-label="Search players" autocomplete="off"></label>
+    <select id="sort" aria-label="Sort by">
+      <option value="power">Power</option><option value="htp">Highest team power</option><option value="vs">VS this week</option><option value="gain">Power gained</option><option value="name">Name</option>
+    </select>
+  </div>
+  <div class="chips" id="rkChips" role="group" aria-label="Filter by rank"></div>
+  <p class="count" id="plCount"></p>
+  <div class="list" id="plWrap"><div class="thead"><span></span><span>Player</span><span>Power (M)</span><span>Highest team (M)</span><span>VS this week</span></div><ul class="list" id="plList" style="border:0;border-radius:0"></ul></div>
+</section>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.strip div{background:var(--card);padding:10px 12px}
+.strip b{display:block;font:700 22px/1.1 var(--cond);font-stretch:75%}
+.strip span{font-size:13px;color:var(--mut)}
+.vrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"rk nm t" "big big big";gap:6px 12px;align-items:center;padding:12px 14px;text-decoration:none}
+.vrow:hover{background:var(--sunk)}
+.vrow .nm{grid-area:nm;font:600 18px/1.2 var(--cond);font-stretch:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .t{grid-area:t;font:700 19px/1 var(--cond);font-stretch:75%;text-align:right}
+.vrow .t small{display:block;font:400 13px var(--cond);color:var(--mut)}
+.vrow .bigbars{grid-area:big}
+@media(min-width:720px){.vrow{grid-template-columns:34px minmax(0,180px) minmax(0,1fr) 100px;grid-template-areas:"rk nm big t"}}
+.bigbars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bigbars .day{display:flex;flex-direction:column;gap:3px}
+.bigbars .col{height:44px;position:relative;background:var(--sunk);border-radius:4px;overflow:hidden}
+.bigbars .col i{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:var(--ink);opacity:.8}
+.bigbars .col.lo i{background:var(--bad);opacity:1}
+.bigbars .col::after{content:"";position:absolute;left:0;right:0;bottom:var(--line20);height:2px;background:var(--haz)}
+.bigbars .lab{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut);line-height:1.15}
+.bigbars .lab b{font-size:14px}
+.bigbars .lab b{font-weight:600;color:var(--ink)}
+.bigbars .lo .lab b,.bigbars .day.lo b{color:var(--bad)}
+.legend{display:flex;gap:14px;align-items:center;color:var(--mut);font-size:13px;margin:-4px 0 10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;background:var(--haz);vertical-align:middle;margin-right:6px}
+.legend i.r{height:10px;width:10px;background:var(--bad);border-radius:2px}
+</style>
+<section class="view" id="v-vs" hidden>
+  <div class="vh"><div><h1>VS</h1><p id="vsSub"></p></div><select id="vsWeek" aria-label="Week"></select></div>
+  <div class="strip" id="vsStrip"></div>
+  <div class="ctl">
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="vq" type="search" placeholder="Search a player" aria-label="Search VS" autocomplete="off"></label>
+    <select id="vsSort" aria-label="Sort by"><option value="total">Week total</option><option value="min">Weakest day</option><option value="name">Name</option></select>
+  </div>
+  <div class="chips" id="vsChips" role="group" aria-label="Filter"></div>
+  <p class="legend"><span><i></i>20 M daily line</span><span><i class="r"></i>Day under 20 M</span></p>
+  <ul class="list" id="vsList"></ul>
+</section>
+
+<style>
+.rule{background:var(--olive);color:var(--olive-ink);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.rule b{color:var(--haz)}
+.rule p{margin:0}
+.rule .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.rule .btn{background:transparent;color:var(--olive-ink);border-color:rgb(255 255 255 / .35)}
+.rsec{display:flex;align-items:baseline;gap:8px;font-size:24px;font-weight:700;margin:20px 0 8px}
+.rsec span{font-size:15px;color:var(--mut);font-weight:400}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;text-decoration:none}
+.rrow:hover{background:var(--sunk)}
+.rrow .nm{font:600 18px/1.2 var(--cond);font-stretch:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .why{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.rrow .why.bad{color:var(--bad)}
+.move{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+details.more{margin-top:20px}
+details.more summary{cursor:pointer;font:700 22px var(--cond);font-stretch:75%;min-height:44px;display:flex;align-items:center;gap:8px}
+details.more summary span{font-size:15px;color:var(--mut);font-weight:400}
+</style>
+<section class="view" id="v-ranks" hidden>
+  <div class="vh"><div><h1>Rank changes</h1><p id="rkSub"></p></div><select id="rkWeek" aria-label="Week"></select></div>
+  <div id="rkBody"></div>
+</section>
+
+<style>
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{height:40px;padding:0 16px;border:0;border-radius:8px;background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;text-decoration:none}
+.erow:hover{background:var(--sunk)}
+.erow .nm{font:700 19px/1.2 var(--cond);font-stretch:75%}
+.erow .meta{color:var(--mut);font-size:14px}
+.erow .pct{font:700 22px/1 var(--cond);font-stretch:75%;text-align:right}
+.meter{grid-column:1/-1;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:var(--w);background:var(--olive)}
+.meter.lo i{background:var(--bad)}
+</style>
+<section class="view" id="v-events" hidden>
+  <div class="vh"><div><h1>Events</h1><p id="evSub">Participation in alliance events, from post-event reports.</p></div></div>
+  <div class="chips" id="evTypes" role="group" aria-label="Event type"></div>
+  <div class="seg" role="group" aria-label="Show"><button type="button" data-ev="list" aria-pressed="true">Events</button><button type="button" data-ev="who" aria-pressed="false">Players</button></div>
+  <div id="evBody"></div>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;visibility:hidden}
+.sheet.open{visibility:visible}
+.scrim{position:absolute;inset:0;background:rgb(0 0 0 / .4);opacity:0;transition:opacity .2s}
+.sheet.open .scrim{opacity:1}
+.panel{position:relative;width:min(560px,100%);height:100%;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(32px + var(--safe-b))}
+.sheet.open .panel{transform:none}
+.phead{background:var(--olive);color:var(--olive-ink);padding:calc(var(--safe-t) + 8px) 16px 18px;position:relative}
+.back{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 4px;margin-left:-4px;border:0;background:transparent;color:var(--olive-ink);font-weight:600}
+.back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2}
+.phead h2{font-size:clamp(34px,9vw,46px);font-weight:800;margin:6px 0 8px;overflow-wrap:anywhere}
+.phead .rkl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
+.phead .rk{width:auto;padding:0 8px;height:28px;font-size:15px}
+.phead .flag{border:1px solid rgb(255 255 255 / .4);border-radius:6px;padding:2px 8px;font-size:13px}
+.phead .aka{margin:10px 0 0;font-size:14px;opacity:.85}
+.psec{padding:18px 16px 4px}
+.psec h3{font-size:22px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.psec h3 span{font:400 14px var(--cond);color:var(--mut)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .l{font-size:14px;color:var(--mut)}
+.kpi .n{font:800 32px/1.05 var(--cond);font-stretch:75%;margin:2px 0}
+.kpi .n small{font-size:16px;font-weight:600;color:var(--mut)}
+.kpi .s{font-size:14px;color:var(--mut)}
+.verdict{border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:600;background:var(--sunk)}
+.verdict.bad{color:var(--bad)}.verdict.good{color:var(--good)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 4px}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font:12px var(--cond);fill:var(--mut)}
+table.t{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+table.t th{font-weight:400;color:var(--mut);font-size:13px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 10px;border-top:1px solid var(--line)}
+table.t tr:first-child td{border-top:0}
+table.t .r{text-align:right}
+table.t .bad{color:var(--bad)}
+.hist{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;align-items:center}
+.hist li+li{border-top:1px solid var(--line)}
+.hist .move .rk{width:30px;height:22px;font-size:13px}
+@media(min-width:960px){.sheet .panel{width:560px}}
+</style>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pName" id="panel"></div>
+</div>
+
+<dialog id="dlgCopy" style="border:0;border-radius:14px;padding:16px;width:min(520px,92vw);background:var(--card);color:var(--ink)">
+  <p style="margin:0 0 8px">Copy this text into the game chat.</p>
+  <textarea id="cpText" rows="10" style="width:100%;font:15px var(--cond);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)"></textarea>
+  <div style="text-align:right;margin-top:8px"><button class="btn" id="cpClose" type="button">Close</button></div>
+</dialog>
+
+<script>
+{
+/*DATA*/
+/* ---------- events: post-event reports. rows = [name, value] in the report's order; value > 0 = took part ---------- */
+const EVENTS = /*EVENTS*/[];
+
+let user = {snaps:{}, merges:{}, extra:[], vs:{}, ranks:{}, rankLog:{}, ignored:{}};
+let ui = {vsWeek:null};
+let M = null;
+/*MODEL*/
+const LATEST="9999-12-31";
+const S={tab:"players",q:"",rank:0,sort:"power",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",chart:"power",sheet:null,from:null};
+try{ const s=JSON.parse(localStorage.getItem("die-v2")||"{}"); ["sort","vsSort","chart"].forEach(k=>{ if(s[k]) S[k]=s[k]; }); }catch(e){}
+function remember(){ try{ localStorage.setItem("die-v2",JSON.stringify({sort:S.sort,vsSort:S.vsSort,chart:S.chart})); }catch(e){} }
+
+touch();
+const W = M.vsWeeks[M.vsWeeks.length-1];
+const PD = M.dk.power[M.dk.power.length-1], HD = M.dk.htp[M.dk.htp.length-1];
+const everyone = M.visible.concat(M.former);
+const info = {};
+everyone.forEach(p=>{
+  const pw=metric(p.id,"power",LATEST,"prev"), ht=metric(p.id,"htp",LATEST,"prev");
+  info[p.id]={p,pw,ht,vs:W?vsPlayer(W,p.id):null,ign:isIgnored(p.id),
+    aka:(M.aliases[p.id]||[]).map(a=>M.byId[a].name).filter((n,i,a)=>a.indexOf(n)===i&&n!==p.name)};
+});
+const posOf=k=>{ const L=M.visible.filter(p=>info[p.id][k].v!=null).sort((a,b)=>info[b.id][k].v-info[a.id][k].v); const o={}; L.forEach((p,i)=>o[p.id]=i+1); o.n=L.length; return o; };
+const POS={pw:posOf("pw"),ht:posOf("ht")};
+const plans={}; const planOf=w=>plans[w]||(plans[w]=rankPlan(w));
+
+/* ---------- helpers ---------- */
+const val=v=>v==null?"—":(v>=1000?nf.format(v/1000)+" B":nf.format(v));
+const unit=v=>v==null?"":(v>=1000?"":" M");
+const delta=d=>d==null?"":`<span class="${d>0?"up":d<0?"down":""}">${fmtD(d)}</span>`;
+const rkb=(r,cls="")=>`<span class="rk r${r} ${cls}">R${r}</span>`;
+const short=iso=>new Date(iso+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const wk=w=>"week of "+short(w);
+function bars(v,cap=60){
+  const t=(20/cap*100).toFixed(1);
+  return `<span class="bars" style="--line20:${t}%" aria-label="${SCORE_DAYS.map(d=>d+" "+(v.days[d]==null?"not entered":nf.format(v.days[d])+" M")).join(", ")}">`+SCORE_DAYS.map(d=>{
+    const x=v.days[d]; if(x==null) return `<i class="na"></i>`;
+    return `<i class="${x<VS_DAY_MIN?"lo":""}" style="--h:${Math.min(100,x/cap*100).toFixed(1)}%"></i>`; }).join("")+`</span>`;
+}
+function bigBars(v,cap){
+  cap=cap||Math.max(60,...SCORE_DAYS.map(d=>v.days[d]||0));
+  return `<div class="bigbars" style="--line20:${(20/cap*100).toFixed(1)}%">`+SCORE_DAYS.map(d=>{
+    const x=v.days[d], lo=x!=null&&x<VS_DAY_MIN;
+    return `<div class="day${lo?" lo":""}"><div class="col${lo?" lo":""}"><i style="--h:${x==null?0:Math.min(100,x/cap*100).toFixed(1)}%"></i></div><div class="lab"><span>${d}</span><b>${x==null?"—":nf.format(x)}</b></div></div>`; }).join("")+`</div>`;
+}
+const missDays=v=>v?v.ent.filter(d=>SCORE_DAYS.includes(d)&&!(v.days[d]>=VS_DAY_MIN)):[];
+const minDay=v=>Math.min(...SCORE_DAYS.filter(d=>v.days[d]!=null).map(d=>v.days[d]),Infinity);
+const match=(p,q)=>{ if(!q) return true; const n=norm(q); return norm(p.name).includes(n)||info[p.id].aka.some(a=>norm(a).includes(n)); };
+
+$("#asof").innerHTML=`Power ${short(PD)}<br>VS ${W?wk(W):"—"}`;
+
+/* ---------- Players ---------- */
+function renderPlayers(){
+  const chips=[["All",0],["R5",5],["R4",4],["R3",3],["R2",2],["R1",1],["Left",-1]];
+  const cnt=r=>r===-1?M.former.length:r===0?M.visible.length:M.visible.filter(p=>p.rank===r).length;
+  $("#rkChips").innerHTML=chips.filter(([,r])=>r<=0||cnt(r)).map(([l,r])=>`<button class="chip" type="button" data-r="${r}" aria-pressed="${S.rank===r}">${l} <span style="opacity:.6">${cnt(r)}</span></button>`).join("");
+  let L=(S.rank===-1?M.former:M.visible).filter(p=>(S.rank<=0||p.rank===S.rank)&&match(p,S.q)).map(p=>info[p.id]);
+  const k={power:x=>x.pw.v,htp:x=>x.ht.v,vs:x=>x.vs?x.vs.total:null,gain:x=>x.pw.delta}[S.sort];
+  if(S.sort==="name") L.sort((a,b)=>a.p.name.localeCompare(b.p.name,"en"));
+  else L.sort((a,b)=>((k(b)??-1e9)-(k(a)??-1e9))||a.p.name.localeCompare(b.p.name,"en"));
+  $("#plCount").textContent=L.length+" player"+(L.length===1?"":"s")+(S.q?` matching “${S.q}”`:"");
+  const tot=M.visible.reduce((a,p)=>a+(info[p.id].pw.v||0),0);
+  $("#plSum").textContent=`${M.visible.length} members, ${val(tot)} total power`;
+  $("#plList").innerHTML=L.length?L.map(x=>{
+    const p=x.p, main=S.sort==="htp"?x.ht:x.pw;
+    const old=x.aka.length?`<small>was ${esc(x.aka[x.aka.length-1])}</small>`:"";
+    return `<li><a class="row${p.left?" gone":""}" href="#${p.id}">${rkb(p.left?0:p.rank)}<span class="nm">${esc(p.name)}${old}</span>
+      <span class="v">${val(main.v)}<small class="u">${unit(main.v)}</small><small class="dd">${delta(main.delta)}</small></span>
+      <span class="hcol">${val(x.ht.v)}<small>${delta(x.ht.delta)}</small></span>
+      <span class="sub"><span class="bx">${x.vs&&!p.left?bars(x.vs):""}<span>${x.vs&&!p.left?val(x.vs.total):""}</span></span></span>
+      <span class="d">${delta(main.delta)}</span></a></li>`;
+  }).join(""):`<li class="empty">No player matches “${esc(S.q)}”. Check the spelling, or search a former name.</li>`;
+}
+
+/* ---------- VS ---------- */
+function weeksSel(el,cur){ el.innerHTML=M.vsWeeks.slice().reverse().map(w=>`<option value="${w}"${w===cur?" selected":""}>${weekLabel(w)}</option>`).join(""); }
+function renderVS(){
+  const w=S.vsW||W; if(!w){ $("#vsList").innerHTML=`<li class="empty">No VS week entered yet.</li>`; return; }
+  weeksSel($("#vsWeek"),w);
+  const ent=vsEntered(w).filter(d=>SCORE_DAYS.includes(d));
+  const rows=M.visible.map(p=>({p,v:vsPlayer(w,p.id),ign:isIgnored(p.id)}));
+  const ok=rows.filter(r=>r.p.rank<=3&&!r.ign&&missDays(r.v).length===0).length, elig=rows.filter(r=>r.p.rank<=3&&!r.ign).length;
+  $("#vsSub").textContent=ent.length?`Days entered: ${ent[0]}${ent.length>1?"–"+ent[ent.length-1]:""}`:"No days entered for this week";
+  $("#vsStrip").innerHTML=`<div><b>${val(rows.reduce((a,r)=>a+r.v.total,0))}</b><span>Alliance total</span></div><div><b>${ok} / ${elig}</b><span>R1–R3 at 20 M every day</span></div><div><b>${rows.filter(r=>r.v.never).length}</b><span>Not in any ranking</span></div>`;
+  const F=[["all","All"],["miss","Under 20 M on a day"],["ok","20 M every day"]];
+  $("#vsChips").innerHTML=F.map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${S.vsF===k}">${l}</button>`).join("");
+  let L=rows.filter(r=>match(r.p,S.vq)&&(S.vsF==="all"||(S.vsF==="miss")===(missDays(r.v).length>0)));
+  if(S.vsSort==="name") L.sort((a,b)=>a.p.name.localeCompare(b.p.name,"en"));
+  else if(S.vsSort==="min") L.sort((a,b)=>minDay(a.v)-minDay(b.v));
+  else L.sort((a,b)=>b.v.total-a.v.total);
+  const cap=Math.max(60,...L.flatMap(r=>SCORE_DAYS.map(d=>r.v.days[d]||0)).slice(0,1e4));
+  const capR=Math.min(cap,220);
+  $("#vsList").innerHTML=L.length?L.map(r=>`<li><a class="vrow" href="#${r.p.id}">${rkb(r.p.rank)}<span class="nm">${esc(r.p.name)}</span><span class="t">${val(r.v.total)}<small>${missDays(r.v).length?`<span class="down">${missDays(r.v).length} day${missDays(r.v).length>1?"s":""} under</span>`:"total"}</small></span>${bigBars(r.v,capR)}</a></li>`).join(""):`<li class="empty">No player in this filter.</li>`;
+}
+
+/* ---------- Ranks ---------- */
+function renderRanks(){
+  const w=S.rkW||W; if(!w){ $("#rkBody").innerHTML=`<p class="empty">No VS week entered yet.</p>`; return; }
+  weeksSel($("#rkWeek"),w);
+  const P=planOf(w), full=vsEntered(w).includes("Fri"), nr=w>=NEW_RULE_FROM;
+  $("#rkSub").textContent=(full?"Final":"Provisional")+" for the "+wk(w)+(full?"":", Friday not entered yet");
+  const ch=P.elig.filter(r=>r.to!==r.from), up=ch.filter(r=>r.to>r.from).sort((a,b)=>b.total-a.total), dn=ch.filter(r=>r.to<r.from).sort((a,b)=>a.total-b.total);
+  const same=P.elig.filter(r=>r.to===r.from).sort((a,b)=>b.to-a.to||b.total-a.total);
+  const line=r=>{ const m=nr?missDays(r.v):[]; return `<li><a class="rrow" href="#${r.p.id}"><span class="nm">${esc(r.p.name)}</span><span class="move">${rkb(r.from)}<span aria-hidden="true">›</span>${rkb(r.to)}</span><span class="why${m.length?" bad":""}">${nr?(m.length?"Under 20 M on "+m.join(", "):"20 M or more every day"):esc(r.reason||"")}, ${val(r.total)} M total</span></a></li>`; };
+  const sec=(t,L)=>L.length?`<h2 class="rsec">${t} <span>${L.length}</span></h2><ul class="list">${L.map(line).join("")}</ul>`:"";
+  $("#rkBody").innerHTML=`<div class="rule"><p>${nr?`To stay <b>R3</b>, a player needs at least <b>20 M of VS every day</b>, Monday to Friday. Anyone below on a day goes to R2. R4 and above and secondary accounts are not affected.`:`Mon–Fri total under ${VS_MIN} M → R1, top ${VS_TOP} by total → R3, everyone else → R2.`}</p>
+    <div class="acts"><button class="btn" type="button" data-copy="chg">Copy changes</button><button class="btn" type="button" data-copy="r3">Copy R3 list</button></div></div>`+
+    (ch.length?"":`<p class="empty">No rank change for this week.</p>`)+sec("Promote",up)+sec("Demote",dn)+
+    (same.length?`<details class="more"><summary>Unchanged <span>${same.length}</span></summary><ul class="list">${same.map(line).join("")}</ul></details>`:"")+
+    (P.ignored.length?`<details class="more"><summary>Secondary accounts <span>${P.ignored.length}</span></summary><ul class="list">${P.ignored.map(r=>`<li><a class="rrow" href="#${r.p.id}"><span class="nm">${esc(r.p.name)}</span><span class="move">${rkb(r.from)} stays</span></a></li>`).join("")}</ul></details>`:"");
+}
+function copyOut(t){
+  const fb=()=>{ $("#cpText").value=t; const d=$("#dlgCopy"); d.showModal(); setTimeout(()=>$("#cpText").select(),30); };
+  try{ navigator.clipboard.writeText(t).then(()=>{},fb); }catch(e){ fb(); }
+}
+
+/* ---------- Events ---------- */
+const evMember=(id,d)=>{ const s=M.series[id]; if(!s) return false; const lo=addDays(d,-14), hi=addDays(d,7); return s.power.concat(s.htp).some(x=>x.d>=lo&&x.d<=hi); };
+const EV=EVENTS.map((e,i)=>{
+  const got={}; (e.rows||[]).forEach(([n,v],j)=>{ let id=nameToId[n]; id=id?M.resolve(id):M.names[norm(n)]; if(id&&got[id]==null) got[id]={v:+v||0,pos:j+1}; else if(!id) console.warn("Unknown event name",n); });
+  const members=everyone.filter(p=>evMember(p.id,e.date)||got[p.id]).map(p=>p.id);
+  return Object.assign({key:e.id||("ev"+i),label:e.label||e.type,unit:e.unit||"points"},e,{got,members,took:members.filter(id=>got[id]&&got[id].v>0)});
+}).sort((a,b)=>b.date.localeCompare(a.date));
+const evTypes=[...new Set(EV.map(e=>e.type))];
+function partOf(id,type){ const L=EV.filter(e=>(!type||e.type===type)&&e.members.includes(id)); const n=L.filter(e=>e.got[id]&&e.got[id].v>0).length; return {L,n,of:L.length,pct:L.length?n/L.length:null}; }
+function renderEvents(){
+  if(!S.evType||!evTypes.includes(S.evType)) S.evType=evTypes.includes("Reservoir Raid")?"Reservoir Raid":evTypes[0]||null;
+  $("#evTypes").innerHTML=evTypes.map(t=>`<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t===S.evType}">${esc(t)}</button>`).join("");
+  document.querySelectorAll("[data-ev]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ev===S.evMode)));
+  const box=$("#evBody");
+  if(!EV.length){ box.innerHTML=`<div class="empty"><p style="margin:0 0 6px;font-weight:600;color:var(--ink)">No event report yet</p><p style="margin:0">Each post-event report (Reservoir Raid and others) adds an entry here with who took part and their score. The Players tab then shows each member's participation rate across events.</p></div>`; return; }
+  const L=EV.filter(e=>e.type===S.evType);
+  if(S.evMode==="list"){
+    box.innerHTML=`<ul class="list">`+L.map(e=>{ const pct=e.members.length?e.took.length/e.members.length:0;
+      return `<li><a class="erow" href="#${e.key}"><span><span class="nm">${esc(e.label)}</span><br><span class="meta">${short(e.date)}, ${e.took.length} of ${e.members.length} members took part</span></span><span class="pct">${Math.round(pct*100)}%</span><span class="meter${pct<.6?" lo":""}" style="--w:${(pct*100).toFixed(0)}%"><i></i></span></a></li>`; }).join("")+`</ul>`;
+  } else {
+    const R=M.visible.map(p=>({p,x:partOf(p.id,S.evType)})).filter(r=>r.x.of).sort((a,b)=>a.x.pct-b.x.pct||a.p.name.localeCompare(b.p.name,"en"));
+    box.innerHTML=`<p class="count">Sorted from the lowest participation. Counts only events held while the player was a member.</p><ul class="list">`+R.map(r=>`<li><a class="erow" href="#${r.p.id}"><span><span class="nm">${esc(r.p.name)}</span><br><span class="meta">${r.x.n} of ${r.x.of} events</span></span><span class="pct">${Math.round(r.x.pct*100)}%</span><span class="meter${r.x.pct<.6?" lo":""}" style="--w:${(r.x.pct*100).toFixed(0)}%"><i></i></span></a></li>`).join("")+`</ul>`;
+  }
+}
+function eventSheet(e){
+  const rows=Object.entries(e.got).sort((a,b)=>a[1].pos-b[1].pos);
+  const miss=e.members.filter(id=>!(e.got[id]&&e.got[id].v>0)).map(id=>M.byId[id]);
+  return head(`<h2 id="pName">${esc(e.label)}</h2><div class="rkl">${short(e.date)}, ${e.took.length} of ${e.members.length} members took part</div>`)+
+    `<div class="psec"><h3>Ranking <span>${esc(e.unit)}</span></h3><table class="t"><tbody>${rows.map(([id,g])=>`<tr><td style="width:2.5em;color:var(--mut)">${g.pos}</td><td><a href="#${id}">${esc(M.byId[id].name)}</a></td><td class="r">${nf.format(g.v)}</td></tr>`).join("")}</tbody></table></div>`+
+    (miss.length?`<div class="psec"><h3>Did not take part <span>${miss.length}</span></h3><ul class="hist">${miss.map(p=>`<li><a href="#${p.id}">${esc(p.name)}</a>${rkb(p.left?0:p.rank)}</li>`).join("")}</ul></div>`:"");
+}
+
+/* ---------- Player sheet ---------- */
+function head(inner){ return `<div class="phead"><button class="back" type="button" data-close><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button>${inner}</div>`; }
+function chart(pts,color){
+  if(pts.length<2) return `<p class="empty" style="margin:0">Not enough readings for a chart yet.</p>`;
+  const w=Math.max(280,Math.round(panel.clientWidth-54)),h=180,pl=8,pr=46,pt=12,pb=22, t=s=>Date.parse(s);
+  const x0=t(pts[0].d), x1=t(pts[pts.length-1].d); let y0=Math.min(...pts.map(p=>p.v)), y1=Math.max(...pts.map(p=>p.v)); const pad=(y1-y0)*.12||5; y0-=pad; y1+=pad;
+  const X=d=>pl+(t(d)-x0)/(x1-x0||1)*(w-pl-pr), Y=v=>pt+(1-(v-y0)/(y1-y0))*(h-pt-pb);
+  const path=pts.map((p,i)=>(i?"L":"M")+X(p.d).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+  const last=pts[pts.length-1], first=pts[0];
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="From ${nf.format(first.v)} on ${short(first.d)} to ${nf.format(last.v)} on ${short(last.d)}">
+    <line x1="${pl}" x2="${w-pr}" y1="${h-pb}" y2="${h-pb}" stroke="var(--line)"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    ${pts.map(p=>`<circle cx="${X(p.d).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="${color}"/>`).join("")}
+    <text x="${w-pr+6}" y="${Y(last.v)+4}" style="fill:var(--ink);font-weight:600">${nf.format(last.v)}</text>
+    <text x="${pl}" y="${h-6}">${short(first.d)}</text><text x="${w-pr}" y="${h-6}" text-anchor="end">${short(last.d)}</text></svg>`;
+}
+function playerSheet(id){
+  const x=info[id]; if(!x) return head(`<h2 id="pName">Player not found</h2>`);
+  const p=x.p, v=x.vs;
+  const flags=[p.left?"Left the alliance":"", x.ign?"Secondary account":""].filter(Boolean).map(f=>`<span class="flag">${f}</span>`).join("");
+  let h=head(`<h2 id="pName">${esc(p.name)}</h2><div class="rkl">${p.left?"":rkb(p.rank)+" "+RANK_NAMES[p.rank]}${flags}</div>${x.aka.length?`<p class="aka">Also seen as ${x.aka.slice().reverse().map(esc).join(", ")}</p>`:""}`);
+  const kpi=(l,m,pos)=>`<div class="kpi"><div class="l">${l}</div><div class="n">${val(m.v)}<small>${unit(m.v)}</small></div><div class="s">${m.delta!=null?delta(m.delta)+" since "+short(m.pd):"No earlier reading"}${pos&&!p.left?`<br>#${pos[id]} of ${pos.n}`:""}</div></div>`;
+  h+=`<div class="psec"><div class="kpis">${kpi("Power",x.pw,POS.pw)}${kpi("Highest team power",x.ht,POS.ht)}</div></div>`;
+  if(v&&!p.left&&v.ent.length){
+    const m=missDays(v), exempt=p.rank>=4||x.ign;
+    h+=`<div class="psec"><h3>VS ${wk(W)} <span>${val(v.total)} M total</span></h3>
+      <div class="verdict ${exempt?"":m.length?"bad":"good"}">${exempt?"Rank not affected by the VS rule.":m.length?"Under 20 M on "+m.join(", ")+".":"20 M or more every day entered."}</div>${bigBars(v)}</div>`;
+  }
+  const s=M.series[id]||{power:[],htp:[]};
+  h+=`<div class="psec"><h3>Progress</h3><div class="seg" role="group" aria-label="Chart"><button type="button" data-ch="power" aria-pressed="${S.chart==="power"}">Power</button><button type="button" data-ch="htp" aria-pressed="${S.chart==="htp"}">Highest team</button></div>
+     <div class="chart">${chart(S.chart==="htp"?s.htp:s.power,S.chart==="htp"?"var(--htp)":"var(--pow)")}</div></div>`;
+  const weeks=M.vsWeeks.slice().reverse().map(w=>({w,v:vsPlayer(w,id)})).filter(r=>r.v.ent.length&&!r.v.never);
+  if(weeks.length) h+=`<div class="psec"><h3>VS history</h3><table class="t"><thead><tr><th>Week</th><th class="r">Total</th><th class="r">Days under 20 M</th></tr></thead><tbody>${weeks.map(r=>{ const m=missDays(r.v).length; return `<tr><td>${short(r.w)}</td><td class="r">${val(r.v.total)}</td><td class="r${m?" bad":""}">${m||"—"}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const rh=M.vsWeeks.slice().reverse().map(w=>({w,l:(M.baseLog[w]||{})[id]})).filter(r=>r.l&&r.l.from!==r.l.to);
+  if(rh.length) h+=`<div class="psec"><h3>Rank history</h3><ul class="hist">${rh.map(r=>`<li><span>${wk(r.w)}</span><span class="move">${rkb(r.l.from)}<span aria-hidden="true">›</span>${rkb(r.l.to)}</span></li>`).join("")}</ul></div>`;
+  const pe=partOf(id,null);
+  h+=`<div class="psec"><h3>Events ${pe.of?`<span>${pe.n} of ${pe.of}</span>`:""}</h3>${pe.of?`<ul class="hist">${pe.L.map(e=>{ const g=e.got[id]; return `<li><a href="#${e.key}">${esc(e.label)}, ${short(e.date)}</a><span class="${g&&g.v>0?"":"down"}">${g&&g.v>0?"#"+g.pos+", "+nf.format(g.v):"Missed"}</span></li>`; }).join("")}</ul>`:`<p class="empty" style="margin:0">No event report includes this player yet.</p>`}</div>`;
+  return h;
+}
+
+/* ---------- routing ---------- */
+const TABS=["players","vs","ranks","events"];
+const sheet=$("#sheet"), panel=$("#panel");
+let lastFocus=null;
+function openSheet(html){
+  panel.innerHTML=html; panel.scrollTop=0;
+  if(!sheet.classList.contains("open")){ lastFocus=document.activeElement; sheet.classList.add("open"); sheet.setAttribute("aria-hidden","false"); document.documentElement.style.overflow="hidden"; }
+  setTimeout(()=>{ const b=panel.querySelector(".back"); if(b) b.focus({preventScroll:true}); },60);
+}
+function closeSheetUI(){ sheet.classList.remove("open"); sheet.setAttribute("aria-hidden","true"); document.documentElement.style.overflow=""; if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true}); }
+function render(){
+  TABS.forEach(t=>{ $("#v-"+t).hidden=t!==S.tab; });
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.tab===S.tab?"page":"false"));
+  ({players:renderPlayers,vs:renderVS,ranks:renderRanks,events:renderEvents})[S.tab]();
+}
+let inApp=false;
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(TABS.includes(h)||!h){ S.tab=h||S.tab; S.sheet=null; closeSheetUI(); render(); return; }
+  if(info[h]){ S.sheet=h; openSheet(playerSheet(h)); return; }
+  const e=EV.find(x=>x.key===h); if(e){ S.sheet=h; openSheet(eventSheet(e)); return; }
+  location.replace("#"+S.tab);
+}
+function closeSheet(){ if(inApp) history.back(); else location.hash=S.tab; }
+window.addEventListener("hashchange",()=>{ inApp=true; route(); });
+
+/* ---------- events binding ---------- */
+$("#q").addEventListener("input",e=>{ S.q=e.target.value.trim(); renderPlayers(); });
+$("#sort").value=S.sort;
+$("#sort").addEventListener("change",e=>{ S.sort=e.target.value; remember(); renderPlayers(); });
+$("#rkChips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.rank=+b.dataset.r; renderPlayers(); });
+$("#vq").addEventListener("input",e=>{ S.vq=e.target.value.trim(); renderVS(); });
+$("#vsSort").value=S.vsSort;
+$("#vsSort").addEventListener("change",e=>{ S.vsSort=e.target.value; remember(); renderVS(); });
+$("#vsChips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.vsF=b.dataset.f; renderVS(); });
+$("#vsWeek").addEventListener("change",e=>{ S.vsW=e.target.value; renderVS(); });
+$("#rkWeek").addEventListener("change",e=>{ S.rkW=e.target.value; renderRanks(); });
+$("#rkBody").addEventListener("click",e=>{ const b=e.target.closest("[data-copy]"); if(!b) return; const w=S.rkW||W; copyOut(b.dataset.copy==="r3"?r3Text(w):rankText(w)); b.textContent="Copied"; setTimeout(()=>{ b.textContent=b.dataset.copy==="r3"?"Copy R3 list":"Copy changes"; },1500); });
+$("#evTypes").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.evType=b.dataset.t; renderEvents(); });
+document.querySelectorAll("[data-ev]").forEach(b=>b.addEventListener("click",()=>{ S.evMode=b.dataset.ev; renderEvents(); }));
+$("#cpClose").addEventListener("click",()=>$("#dlgCopy").close());
+$("#scrim").addEventListener("click",closeSheet);
+panel.addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")){ closeSheet(); return; }
+  const c=e.target.closest("[data-ch]"); if(c){ S.chart=c.dataset.ch; remember(); openSheet(playerSheet(S.sheet)); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sheet.classList.contains("open")) closeSheet(); });
+route();
+}
+</script>
+</body>
+</html>
