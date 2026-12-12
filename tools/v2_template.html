@@ -326,7 +326,11 @@ table.t .bad{color:var(--bad)}
 </dialog>
 
 <script>
-{
+const SHELL_HTML = document.body.innerHTML;
+const EMBED_HASH = "/*HASH*/";
+const EMB = {};
+function main(D, signal){
+const on=(t,e,f)=>t.addEventListener(e,f,{signal});
 /*DATA*/
 /* ---------- events: post-event reports. rows = [name, value] in the report's order; value > 0 = took part ---------- */
 const EVENTS = /*EVENTS*/[];
@@ -607,10 +611,10 @@ function route(){
   location.replace("#"+S.tab);
 }
 function closeSheet(){ if(inApp) history.back(); else location.hash=S.tab; }
-window.addEventListener("hashchange",()=>{ inApp=true; route(); });
+on(window,"hashchange",()=>{ inApp=true; route(); });
 
 /* ---------- events binding ---------- */
-document.addEventListener("click",ev=>{
+on(document,"click",ev=>{
   const g=ev.target.closest("[data-gs]"); if(g){ const x=g.dataset.gs; S.gS=S.gS.k===x?{k:x,d:-S.gS.d}:{k:x,d:x==="pct"||x==="name"?1:-1}; renderEvents(); const b=document.querySelector(`[data-gs="${x}"]`); if(b) b.focus({preventScroll:true}); return; }
   const t=ev.target.closest("[data-es]"); if(t){ const x=t.dataset.es, e=EV.find(z=>z.key===t.dataset.ek); S.eS=S.eS.k===x?{k:x,d:-S.eS.d}:{k:x,d:x==="v"?-1:1}; const sc=panel.scrollTop; panel.innerHTML=eventSheet(e); panel.scrollTop=sc; const b=panel.querySelector(`[data-es="${x}"]`); if(b) b.focus({preventScroll:true}); }
 });
@@ -633,9 +637,33 @@ panel.addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){ closeSheet(); return; }
   const c=e.target.closest("[data-ch]"); if(c){ S.chart=c.dataset.ch; remember(); openSheet(playerSheet(S.sheet)); }
 });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sheet.classList.contains("open")) closeSheet(); });
+on(document,"keydown",e=>{ if(e.key==="Escape"&&sheet.classList.contains("open")) closeSheet(); });
 route();
 }
+/* ---------- start: embedded data now, the artifact database when it holds newer data ---------- */
+let AC=new AbortController();
+main({},AC.signal);
+(async()=>{
+  if(!window.claude||typeof claude.use!=="function") return;
+  const db=await claude.use("db"); if(!db) return;
+  const st=await db.doc("state/current").get(); if(!st.exists) return;
+  const s=st.data(); if(!s||s.hash===EMBED_HASH||!Array.isArray(s.RAW)) return;
+  const [sn,vs,ev]=await Promise.all(["snaps","vs","events"].map(c=>db.collection(c).limit(1000).get()));
+  // documents in the database replace or extend the page's own data
+  const SN={}; EMB.EXTRA_SNAPS.forEach((x,i)=>{ SN[x.d+"_"+x.k]={i,d:x.d,k:x.k,rows:x.rows}; }); sn.docs.forEach(d=>{ const x=d.data(); SN[x.d+"_"+x.k]=x; });
+  const VW=Object.assign({},EMB.VS_BASE); vs.docs.forEach(d=>{ const x=d.data(); VW[x.week]=x.days; });
+  const EVm={}; EMB.EVENTS.forEach(e=>{ EVm[e.id]=e; }); ev.docs.forEach(d=>{ const x=d.data(); EVm[x.id]=x; });
+  const c=s.counts||{}; if(Object.keys(SN).length!==c.snaps||Object.keys(VW).length!==c.vs||Object.keys(EVm).length!==c.events) return;   // database mid-update: keep what is shown
+  const VS={}; Object.keys(VW).sort().forEach(w=>{ VS[w]=VW[w]; });
+  const D={RAW:s.RAW,BASE_RANKLOG:s.BASE_RANKLOG,VS_ADJ:s.VS_ADJ||{},BASE_IGNORED:s.BASE_IGNORED||[],VS_BASE:VS,
+    EXTRA_SNAPS:Object.values(SN).sort((a,b)=>a.i-b.i).map(x=>({d:x.d,k:x.k,rows:x.rows})),
+    EVENTS:Object.values(EVm).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)};
+  const y=window.scrollY;
+  AC.abort(); AC=new AbortController();
+  document.body.innerHTML=SHELL_HTML;
+  try{ main(D,AC.signal); window.scrollTo(0,y); }
+  catch(e){ console.error("Database data could not be shown, using the built-in data",e); AC.abort(); AC=new AbortController(); document.body.innerHTML=SHELL_HTML; main({},AC.signal); }
+})().catch(e=>console.warn("Database not read",e));
 </script>
 </body>
 </html>

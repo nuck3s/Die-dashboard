@@ -16,4 +16,13 @@ tpl=open(os.path.join(root,'tools','v2_template.html'),encoding='utf8').read()
 ev=json.load(open(os.path.join(root,'data','events.json'),encoding='utf8'))
 out=tpl.replace('/*DATA*/','\n'.join(parts[:1]),1).replace('/*MODEL*/','\n'.join(parts[1:]),1)
 out=out.replace('/*EVENTS*/[]',json.dumps(ev,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),1)
+import re
+sys.path.insert(0,os.path.join(root,'tools')); import dbdocs
+EMB=dbdocs.load(root)
+for name in ("RAW","BASE_RANKLOG","VS_ADJ","VS_BASE","EXTRA_SNAPS","BASE_IGNORED","EVENTS"):
+    k=out.count("const %s = "%name); assert k==1,(name,k)
+    i,j=dbdocs.span(out,name)
+    out=out[:i]+"(D.%s!==undefined?D.%s:EMB.%s)"%(name,name,name)+out[j+1:]
+emb=json.dumps(EMB,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+out=out.replace('/*HASH*/',dbdocs.data_hash(EMB),1).replace('const EMB = {};','const EMB = '+emb+';',1)
 open(sys.argv[1],'w',encoding='utf8').write(out); print('ok',len(out))

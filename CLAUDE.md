@@ -13,13 +13,33 @@ it follows this file, and the site updates itself a minute after the push.
 |---|---|---|
 | `index.html` | **Data source of truth** (constants `RAW`, `EXTRA_SNAPS`, `VS_BASE`, `BASE_RANKLOG`) + v1 admin page | only through `tools/update_data.py` |
 | `data/events.json` | Event reports | only through `tools/update_data.py` |
-| `data/updates/YYYY-MM-DD.json` | One file per update, kept as history | yes, you write these |
+| `data/inbox/*.json` | New data to import (DATA_FORMAT.md) | yes: drop files here |
+| `data/inbox/STATUS.md`, `data/processed/`, `data/db_state.json` | Written by the runner | no |
+| `data/updates/YYYY-MM-DD.json` | One file per update, kept as history | manual route only |
 | `players.html`, `v2.html` | Built pages | never by hand: `python3 tools/build_all.py` |
 | `tools/v2_template.html` | Look and code of v2 | only for design changes |
 | `tools/aliases.json` | In-game spelling → dashboard name | add entries when needed |
 | `bonus.html`, `raid.html`, `map.jpg`, `tools/bonus_*`, `tools/build_bonus.py` | Maintained elsewhere (Bonus Marks board, raid Ops Board) | **do not touch** |
 
-## What to provide: one update = one folder of CSV files (or one JSON file)
+## Main route: JSON files in `data/inbox/` + the runner
+
+Contributors drop JSON files in `data/inbox/` (format: **DATA_FORMAT.md**). A scheduled runner
+(`tools/runner.py`, run every 2 hours by a Claude scheduled task of nuckes) imports them, rebuilds the pages,
+moves the files to `data/processed/<date>/`, writes the outcome in `data/inbox/STATUS.md`, pushes, and copies the
+changed data into the database of the v2 Claude artifact (`state/current`, `snaps/*`, `vs/*`, `events/*`;
+what is already written is tracked in `data/db_state.json`). Nobody needs to run anything by hand.
+
+```bash
+python3 -B tools/runner.py ingest          # inbox -> data, pages, archive, STATUS.md, push
+python3 -B tools/runner.py plan /tmp/dbsync  # database writes still to do -> /tmp/dbsync/batch_NN.json
+python3 -B tools/runner.py synced /tmp/dbsync/batch_01.json '[versions returned by db_write]'
+python3 -B tools/runner.py push-state      # commit data/db_state.json
+python3 -B tools/runner.py baseline        # only after republishing the v2 artifact with the current data
+```
+The v2 page embeds the data of its last publish and lays the database documents over it, so the artifact shows
+new data without being republished. After a republish of the artifact, run `baseline` (refused while writes are pending).
+
+## Manual route: one folder of CSV files (or one JSON file)
 
 Put the data collected in the game in `data/updates/<date>/` (the date of the readings, `YYYY-MM-DD`).
 Every file is optional: send only what you have. CSV = UTF-8, header row, comma or semicolon separated
@@ -85,7 +105,7 @@ before applying**. Then fill the update file:
 add the right lines to `changes.csv` (`rename`, `left`, `joined`, `alias`) and run `--check` again.
 
 ## Rank rule (set by the alliance leaders)
-Applied when the update has the full power list and all five VS days (unless `no_rank_update`):
+Applied as soon as the VS week has its five days, Monday to Friday, counting days already stored (unless `no_rank_update`). Members = the power list of the same update, or else the latest stored one with the current ranks:
 - **To stay R3: at least 20 M of VS points every day, Monday to Friday. Otherwise R2.** (in force since the week of 30 Nov 2026)
 - R4 and R5 are not affected (their rank comes from the members screen).
 - Secondary accounts listed in `BASE_IGNORED` in `index.html` (`no stacy`, `*LUZ*`, …) are left out.
@@ -98,4 +118,4 @@ Open `v2.html` locally (or after the push on GitHub Pages) and look at: header d
 
 ## Not covered by this procedure
 - The **Bonus Marks** board (`bonus.html`) reads its own database; player names and ranks there are synced by nuckes.
-- The copy of v2 shared as a Claude artifact is republished by nuckes; the GitHub Pages page is the reference.
+- The v2 Claude artifact gets new data through its database (runner, above); republishing it is only needed for design changes, and is done by nuckes (then `runner.py baseline`).

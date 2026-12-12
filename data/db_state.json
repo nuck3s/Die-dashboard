@@ -1,0 +1,134 @@
+{
+ "events/gp-2026-12-06": {
+  "h": "83bda9e4397bd534",
+  "v": null
+ },
+ "events/gp-2026-12-08": {
+  "h": "b43e155d4c7cd40f",
+  "v": null
+ },
+ "events/rr-2026-12-06": {
+  "h": "8d0140c8c6e7f7d2",
+  "v": null
+ },
+ "snaps/2026-10-11_htp": {
+  "h": "c0dc62834bcde79b",
+  "v": null
+ },
+ "snaps/2026-10-12_power": {
+  "h": "78576b2e7fd51288",
+  "v": null
+ },
+ "snaps/2026-10-17_htp": {
+  "h": "80c1e181003abf7f",
+  "v": null
+ },
+ "snaps/2026-10-17_power": {
+  "h": "56451a0a44067045",
+  "v": null
+ },
+ "snaps/2026-10-23_htp": {
+  "h": "52bc524e1f28f61a",
+  "v": null
+ },
+ "snaps/2026-10-23_power": {
+  "h": "9b80413d5ba6c3c1",
+  "v": null
+ },
+ "snaps/2026-10-30_htp": {
+  "h": "3387d5a1e4fbcd34",
+  "v": null
+ },
+ "snaps/2026-10-30_power": {
+  "h": "c5c32408382a2f0c",
+  "v": null
+ },
+ "snaps/2026-11-06_htp": {
+  "h": "2422bedcc30ab759",
+  "v": null
+ },
+ "snaps/2026-11-06_power": {
+  "h": "c027bdfc429617e1",
+  "v": null
+ },
+ "snaps/2026-11-13_htp": {
+  "h": "ff84e5d5fca98f31",
+  "v": null
+ },
+ "snaps/2026-11-13_power": {
+  "h": "6285f690f4153de3",
+  "v": null
+ },
+ "snaps/2026-11-20_htp": {
+  "h": "a64b9fa067c9fac6",
+  "v": null
+ },
+ "snaps/2026-11-20_power": {
+  "h": "c4fc192d1315d28f",
+  "v": null
+ },
+ "snaps/2026-11-27_htp": {
+  "h": "fc4cc95927c14cdd",
+  "v": null
+ },
+ "snaps/2026-11-27_power": {
+  "h": "a97967befb854e17",
+  "v": null
+ },
+ "snaps/2026-12-04_htp": {
+  "h": "d386146f3eb8d8b9",
+  "v": null
+ },
+ "snaps/2026-12-04_power": {
+  "h": "75f7d14d3e2915cf",
+  "v": null
+ },
+ "snaps/2026-12-12_htp": {
+  "h": "f353f152ef694fa7",
+  "v": null
+ },
+ "snaps/2026-12-12_power": {
+  "h": "ae752958e8a99f6e",
+  "v": null
+ },
+ "state/current": {
+  "h": "f3a31963f279394c",
+  "v": null
+ },
+ "vs/2026-10-05": {
+  "h": "c4c1e095037b4a45",
+  "v": null
+ },
+ "vs/2026-10-12": {
+  "h": "7d60dbde347c9de0",
+  "v": null
+ },
+ "vs/2026-10-19": {
+  "h": "98b319d37390626b",
+  "v": null
+ },
+ "vs/2026-10-26": {
+  "h": "93a997e6c633bd89",
+  "v": null
+ },
+ "vs/2026-11-02": {
+  "h": "d128f5a385eb1d50",
+  "v": null
+ },
+ "vs/2026-11-09": {
+  "h": "39df59538f0f9fe4",
+  "v": null
+ },
+ "vs/2026-11-23": {
+  "h": "3a5817bd58664f29",
+  "v": null
+ },
+ "vs/2026-11-30": {
+  "h": "749e790ca52f1b17",
+  "v": null
+ },
+ "vs/2026-12-07": {
+  "h": "71264756d5c4d684",
+  "v": null
+ }
+}

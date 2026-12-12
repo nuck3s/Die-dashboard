@@ -21,7 +21,8 @@ Every section of the update file is optional; give only what you have:
                "label": "...", "result": "...", "unit": "Damage",
                "expected": ["Name", ...],   # optional: planned roster (Reservoir Raid)
                "rows": [["Name", 23610700121], ...]}],   # report order, value > 0 = took part
-  "rank_update": true                        # apply the 20 M/day rule for the VS week (needs power + all 5 VS days)
+  "rank_update": true                        # apply the 20 M/day rule once the VS week has Mon-Fri (this update + days already stored);
+                                             # members = this update's power list, else the latest stored one with current ranks
 }
 Names may be written as they appear in the game. Any name the script cannot match stops the run:
 add it to "renames", "joined" or "aliases" (after checking with the alliance coordinator), then run again.
@@ -39,17 +40,8 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 CHECK = "--check" in sys.argv
 if len(args) != 1:
     sys.exit(__doc__)
-def num(x, unit_m=True):
-    """'304.98' '304.98M' '1.23B' '594.90K' '1,312,937,940' -> float (in M when unit_m)"""
-    t = str(x).strip().replace("\u202f", "").replace(" ", "")
-    m = re.fullmatch(r"([0-9.,]+)([KMB]?)", t, re.I)
-    if not m: raise ValueError(f"unreadable number '{x}'")
-    v, suf = m.group(1), m.group(2).upper()
-    if suf or not unit_m: v = v.replace(",", "") if v.count(",") != 1 or "." in v else v.replace(",", ".")
-    else: v = v.replace(",", "") if (v.count(",") > 1 or ("," in v and "." in v)) else v.replace(",", ".")
-    f = float(v)
-    if not unit_m: return f
-    return f * {"": 1, "M": 1, "B": 1000, "K": 0.001}[suf]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from numfmt import num
 
 def from_folder(d):
     """Folder of CSV files (UTF-8, comma or semicolon separated, header row) -> update dict. See CLAUDE.md."""
@@ -175,27 +167,62 @@ if errors:
     sys.exit(1)
 
 # ---------- rank rule ----------
+WEEK = vs["week"] if vs else None
 def prevrank(name):
+    if WEEK and name in RL.get(WEEK, {}): return RL[WEEK][name][0]   # week already applied once: start from its "before"
     r = last_rank[name]
     for w in sorted(RL):
-        if name in RL[w]: r = RL[w][name][1]
+        if w != WEEK and name in RL[w]: r = RL[w][name][1]
     return r
+def final_name(n):
+    seen = set()
+    while n in merge_to and n not in seen: seen.add(n); n = merge_to[n]
+    return n
+rawpart0 = s[s.index("const RAW"):s.index("const EXTRA_SNAPS")]
+merge_to, left_flag = {}, set()
+for m in re.finditer(r'\["((?:[^"\\]|\\.)*)",\d,[^\]{]*?(\{[^}]*\})?\]', rawpart0):
+    o = m.group(2) or ""
+    mm = re.search(r'm:"((?:[^"\\]|\\.)*)"', o)
+    if mm: merge_to[m.group(1)] = json.loads('"' + mm.group(1) + '"')
+    elif "left:true" in o: left_flag.add(m.group(1))
+    else: merge_to.pop(m.group(1), None); left_flag.discard(m.group(1))
 log, FIN = {}, {}
-if U.get("rank_update"):
-    if not (vs and power and all(d in VS for d in DAYS)):
-        sys.exit("rank_update needs the power list and all 5 VS days (Mon-Fri)")
-    for n, p, g in power:
-        if n in IGNORED: continue
-        old = [o for o, nn in renames if nn == n]; key = old[0] if old else n
-        pr = g if n in joined else prevrank(key)
-        if g >= 4:
-            FIN[n] = g
-        else:
-            ds = DAYS[DAYS.index(joined[n]):] if n in joined else DAYS
-            FIN[n] = 3 if all(VS[d].get(n, 0) >= VS_DAY_MIN for d in ds) else 2
-        if pr != FIN[n]: log[n] = [pr, FIN[n]]
-    print(f"rank changes: {len(log)} ({sum(1 for v in log.values() if v[1] < v[0])} down, {sum(1 for v in log.values() if v[1] > v[0])} up)")
-    for n, (f, t) in sorted(log.items(), key=lambda x: (x[1][1] - x[1][0], x[0])): print(f"  {n}: R{f} -> R{t}")
+VSALL = {}
+if vs:   # days already stored for this week + days of this update
+    vi0 = s.find("const VS_BASE = ")
+    if vi0 >= 0:
+        k0 = vi0 + len("const VS_BASE = "); dep = 0
+        for j0 in range(k0, len(s)):
+            if s[j0] == "{": dep += 1
+            elif s[j0] == "}":
+                dep -= 1
+                if dep == 0: break
+        for d, rows in json.loads(s[k0:j0 + 1]).get(WEEK, {}).items(): VSALL[d] = {final_name(n): v for n, v in rows}
+    VSALL.update(VS)
+if U.get("rank_update") and vs:
+    if not all(d in VSALL for d in DAYS):
+        print(f"rank update skipped: VS week {WEEK} has only {sorted(VSALL)} (all of Mon-Fri needed)")
+    else:
+        if power:
+            members = power
+        else:   # no members list in this update: use the latest power reading and the current ranks
+            snaps = re.findall(r'\{d:"([0-9-]+)",k:"power",rows:(\[.*?\]\])\}', s)
+            names = {final_name(r[0]) for r in json.loads(max(snaps)[1])} if snaps else set()
+            names = {n for n in names if n not in left_flag and n not in left} | set(joined)
+            members = [(n, None, (prevrank(n) if n in last_rank else 2)) for n in sorted(names)]
+            print(f"rank update from the latest power reading ({len(members)} members, current ranks)")
+        for n, p, g in members:
+            if n in IGNORED: continue
+            old = [o for o, nn in renames if nn == n]; key = old[0] if old else n
+            pr = g if (n in joined or key not in last_rank) else prevrank(key)
+            if g >= 4:
+                FIN[n] = g
+            else:
+                ds = DAYS[DAYS.index(joined[n]):] if n in joined else DAYS
+                FIN[n] = 3 if all(VSALL[d].get(n, 0) >= VS_DAY_MIN for d in ds) else 2
+            if pr != FIN[n]: log[n] = [pr, FIN[n]]
+        print(f"rank changes: {len(log)} ({sum(1 for v in log.values() if v[1] < v[0])} down, {sum(1 for v in log.values() if v[1] > v[0])} up)")
+        for n, (f, t) in sorted(log.items(), key=lambda x: (x[1][1] - x[1][0], x[0])): print(f"  {n}: R{f} -> R{t}")
 
 print(f"power rows {len(power)}, march rows {len(march)}, VS days {sorted(VS)}, events {len(evs)}, renames {len(renames)}, left {len(left)}, joined {len(joined)}")
 if CHECK:
@@ -216,11 +243,28 @@ for n, r in FIN.items():
     ms = list(re.finditer(r'\["' + re.escape(n) + r'",(\d),', s[base:end0])); assert ms, n
     st = base + ms[-1].start(1); s = s[:st] + str(r) + s[st + 1:]
 grp = {n: g for n, p, g in power}
-adds = "".join(",[%s,%d,null,null]" % (json.dumps(n, ensure_ascii=False), FIN.get(n, grp.get(n, 2))) for n in [n for _, n in renames] + list(joined))
+if power and not FIN:   # no rank computation this time: still follow R4/R5 changes made in game
+    for n, g in grp.items():
+        if n in new_names or n not in last_rank: continue
+        cur = prevrank(n)
+        if (g >= 4 or cur >= 4) and g != cur:
+            base = s.index("const RAW"); end0 = s.index("const EXTRA_SNAPS")
+            ms = list(re.finditer(r'\["' + re.escape(n) + r'",(\d),', s[base:end0]))
+            st = base + ms[-1].start(1); s = s[:st] + str(g) + s[st + 1:]
+            print(f"  {n}: R{cur} -> R{g} (in-game rank)")
+oldof = {n: o for o, n in renames}
+def start_rank(n):
+    if n in FIN: return FIN[n]
+    if n in oldof:
+        cur = prevrank(oldof[n]); g = grp.get(n)
+        return g if g is not None and (g >= 4 or cur >= 4) else cur
+    return grp.get(n, 2)
+adds = "".join(",[%s,%d,null,null]" % (json.dumps(n, ensure_ascii=False), start_rank(n)) for n in [n for _, n in renames] + list(joined))
 if adds:
     end = s.index("];", s.index("const RAW")); s = s[:end] + adds + s[end:]
-if log:
-    RL[vs["week"]] = log
+if FIN:
+    if log: RL[vs["week"]] = log
+    else: RL.pop(vs["week"], None)
     ri, rj = jspan("const BASE_RANKLOG = ", ";   // changes applied")
     s = s[:ri] + json.dumps(RL, ensure_ascii=False, separators=(",", ":")) + s[rj:]
 if VS:
