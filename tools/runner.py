@@ -176,13 +176,19 @@ def convert(items, err):
 
 
 def write_status(ok, lines, files):
+    """returns False when a rejection repeats the previous one word for word (nothing new to say)"""
     os.makedirs(INBOX, exist_ok=True)
+    old = open(STATUS, encoding="utf8").read() if os.path.exists(STATUS) else ""
     head = "# Inbox status\n\n" + ("Last run: **OK**" if ok else "Last run: **REJECTED, nothing was imported**") + f" ({now()})\n\n"
     body = ("Files: " + ", ".join(os.path.basename(f) for f in files) + "\n\n" if files else "")
     body += "\n".join(("- " + l) if not l.startswith("  ") else l for l in lines) + "\n"
     if not ok:
         body += "\nFix the files above (format: DATA_FORMAT.md at the root of the repo) and commit them again; the runner retries on its next run.\n"
+    strip = lambda t: re.sub(r" \(\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\)", "", t)
+    if not ok and strip(old) == strip(head + body):
+        return False
     open(STATUS, "w", encoding="utf8").write(head + body)
+    return True
 
 
 # ---------------------------------------------------------------- commands
@@ -195,7 +201,9 @@ def ingest():
     if not err and not ups:
         err.append("the files contain no data")
     if err:
-        write_status(False, err, files); push("Runner: inbox rejected (see data/inbox/STATUS.md)")
+        if not write_status(False, err, files):
+            print("STILL REJECTED (same reasons as last run, already reported)"); return 2
+        push("Runner: inbox rejected (see data/inbox/STATUS.md)")
         print("REJECTED\n" + "\n".join(err)); return 2
     stamp = max([u.get("snapshot", "") for u in ups] + [u["vs"]["week"] for u in ups if "vs" in u] +
                 [e["date"] for u in ups for e in u.get("events", [])])
@@ -215,7 +223,9 @@ def ingest():
             if any("unknown name" in l or "not in the members list" in l for l in lines):
                 lines.append("Unknown or missing names: if it is a new player, a departure, a new name or another spelling, "
                              "add a `changes` file (DATA_FORMAT.md, section 5) after checking with the coordinator.")
-            write_status(False, lines, files); push("Runner: inbox rejected (see data/inbox/STATUS.md)")
+            if not write_status(False, lines, files):
+                print("STILL REJECTED (same reasons as last run, already reported)"); return 2
+            push("Runner: inbox rejected (see data/inbox/STATUS.md)")
             print("REJECTED\n" + out); return 2
         report += [l for l in out.splitlines() if not l.startswith("applied")]
     sh(sys.executable, "-B", "tools/build_all.py")
