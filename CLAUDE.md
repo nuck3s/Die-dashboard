@@ -4,7 +4,7 @@ This repo is the player tracker of the [DiE] alliance (state #691, Tiles Survive
 It is published with GitHub Pages: `v2.html` is the main dashboard (mobile first),
 `index.html` the older admin view, `players.html` the older player view.
 
-Anyone with write access can update it with Claude: give Claude the screen recordings,
+Anyone with write access can update it with Claude: give Claude the new data (CSV or JSON),
 it follows this file, and the site updates itself a minute after the push.
 
 ## Files
@@ -19,56 +19,73 @@ it follows this file, and the site updates itself a minute after the push.
 | `tools/aliases.json` | In-game spelling → dashboard name | add entries when needed |
 | `bonus.html`, `raid.html`, `map.jpg`, `tools/bonus_*`, `tools/build_bonus.py` | Maintained elsewhere (Bonus Marks board, raid Ops Board) | **do not touch** |
 
-## The four data sources (one recording each)
+## What to provide: one update = one folder of CSV files (or one JSON file)
 
-All values go in **millions (M)**: 1.23B → 1230, 594.90K → 0.5949, 1,312,937,940 damage stays a raw number in events.
+Put the data collected in the game in `data/updates/<date>/` (the date of the readings, `YYYY-MM-DD`).
+Every file is optional: send only what you have. CSV = UTF-8, header row, comma or semicolon separated
+(a spreadsheet export works). Numbers can be written as in the game: `304.98M`, `1.23B`, `594.90K`, `1,312,937,940`;
+power, march and VS without a suffix are read as millions.
 
-1. **Power** — `Alliance Members` screen. Scroll through every rank group (R5 Commander, R4 Bannered, R3 Knight, R2 Squire, R1 Page). Gives name, power, rank group of **every member**. → `"power": [[name, power, "R3"], ...]`
-2. **March** (Highest Team Power) — `Team Management` screen of an event, sorted by Highest Team Power, scroll to the end. → `"march": [[name, value], ...]`. A player with no value visible is simply left out.
-3. **VS** — weekly VS ranking, `Show my Alliance only`, one tab per day **Mon to Fri** (Saturday is not used). → `"vs": {"week": "<Monday YYYY-MM-DD>", "days": {"Mon": [[name, points], ...], ...}}`. Players missing from a day count as 0 for that day.
-4. **Events** — post-event report in the mail (Reservoir Raid: Solo points; Ghoulion Pursuit: Damage rank; others alike). → one entry in `"events"`:
-   `{"id": "gp-2026-12-08", "type": "Ghoulion Pursuit", "date": "2026-12-08", "label": "...", "result": "Completed, 90 rallies, 137.63 B total damage, MVP Super Dragon", "unit": "Damage", "rows": [[name, value], ...]}`.
-   For a Reservoir Raid also add `"expected"`: the planned team of 30 from the raid Ops Board (`raid.html`), so absences are measured against the plan. Keep `type` spelled exactly as before (`Reservoir Raid`, `Ghoulion Pursuit`) so events group together.
+| File | Columns | Game screen |
+|---|---|---|
+| `power.csv` | `name, power, rank` (rank `R1`…`R5`) | Alliance Members: **every member**, all rank groups |
+| `march.csv` | `name, march` | Team Management, sorted by Highest Team Power |
+| `vs_<monday>.csv` e.g. `vs_2026-12-07.csv` | `name, Mon, Tue, Wed, Thu, Fri` (points in M, empty = not in that day's ranking) | VS ranking, Show my Alliance only, one tab per day |
+| `events.csv` | `id, type, date, label, result, unit` (one line per event) | post-event report in the mail |
+| `event_<id>.csv` | `name, value[, planned]` in report order; `planned` = `yes` for the planned team of a Reservoir Raid | damage / points ranking of that event |
+| `changes.csv` | `action, name, value` — see below | |
 
-A full example with all four is `data/updates/2026-12-12.json`.
+`changes.csv` actions:
+- `rename, <old dashboard name>, <new name>` — the player keeps their whole history
+- `left, <name>,` — left the alliance
+- `joined, <name>, <first VS day>` — new member, judged on VS from that day (`Mon`…`Fri`)
+- `alias, <spelling seen>, <dashboard name>` — same player, spelled differently in a report (e.g. `DEADP♡♡L` / `DEADP♥♥L`); saved for next time
+- `no_rank_update` — store the VS week but do not change ranks
+
+Event `type` must be spelled exactly as before (`Reservoir Raid`, `Ghoulion Pursuit`) so events group together;
+`id` is free but unique, e.g. `gp-2026-12-08`. For a Reservoir Raid, mark the planned team of 30 (from the raid Ops Board,
+`raid.html`) with `planned = yes`, also for planned players who scored nothing (value `0`).
+
+The same content can be one JSON file instead (`data/updates/<date>.json`, format in the header of `tools/update_data.py`).
+Complete examples of both: `data/updates/2026-12-12/` and `data/updates/2026-12-12.json`.
 
 ## Procedure
 
 ```bash
 git pull --rebase origin main
-# 1. turn each recording into contact sheets, then read the sheets (Claude reads images)
-python3 tools/video_frames.py members.mp4 /tmp/members --crop 400:885
-python3 tools/video_frames.py vs.mp4 /tmp/vs            # default crop fits ranking lists
-# 2. transcribe everything into data/updates/YYYY-MM-DD.json (date of the recordings)
-# 3. validate: nothing is written
-python3 tools/update_data.py data/updates/YYYY-MM-DD.json --check
-# 4. apply, rebuild, commit, push
-python3 tools/update_data.py data/updates/YYYY-MM-DD.json
+# 1. put the files in data/updates/YYYY-MM-DD/ (or data/updates/YYYY-MM-DD.json)
+# 2. validate: nothing is written; shows the rank changes and stops on any unknown name
+python3 tools/update_data.py data/updates/YYYY-MM-DD/ --check
+# 3. apply, rebuild, commit, push
+python3 tools/update_data.py data/updates/YYYY-MM-DD/
 python3 tools/build_all.py
 git add -A index.html players.html v2.html data tools/aliases.json
 git commit -m "Data YYYY-MM-DD: VS week of ..., power, march, events"
 git pull --rebase origin main && git push origin main
 ```
 
-`--check` prints the rank changes it would make, and stops on any name it cannot match.
+The script refuses to apply the same readings, renames or departures twice. A partial VS week (e.g. Mon–Wed)
+can be sent and completed later: the days given replace those already stored for that week.
 
-### Reading the recordings well
-- The VS recording shows each day in turn; the first frame after switching day can still show the previous day's list. Use the frame where the top of the new day's list is visible before scrolling starts.
-- Check every transcribed list: ranks contiguous (1, 2, 3 … no gap, no duplicate), values never increasing down the list, number of rows = last rank shown.
-- Copy names exactly, symbols included (`★Simba★`, `Scylla's trace`, `བེགརྒྱུ`). The `[DiE]` / `#691` prefix is not part of the name.
-- The members screen gives the true member count ("Online: 11/98"): the power list must have that many rows.
+### Checks on the data
+- Ranking lists: ranks contiguous (1, 2, 3 … no gap, no duplicate), values never increasing down the list.
+- `power.csv` must have as many rows as the member count shown in game ("Online: 11/98" → 98 rows).
+- Copy names exactly, symbols included (`★Simba★`, `Scylla's trace`, `བེགརྒྱུ`). Leave out the `[DiE]` / `#691` prefix.
+- A day's VS ranking can list fewer players than members: missing players count as 0 that day.
+
+### If the data comes as screen recordings
+`python3 tools/video_frames.py <video.mp4> <out_dir> [--crop Y0:Y1]` turns a scrolling recording into a few contact
+sheets to read (default crop fits ranking lists; `--crop 400:885` for the members screen). The first frame after switching
+VS day can still show the previous day's list: use the frame where the new list starts.
 
 ### Names that do not match — ask, never guess
 When `--check` reports unknown names or members missing from the list, work out the most likely explanation
 (rename: same avatar, same power; departure; new player) and **ask the alliance coordinator (nuckes) to confirm
 before applying**. Then fill the update file:
-- `"renames": [["old dashboard name", "new name"]]` — the player keeps their whole history
-- `"left": ["name"]` — left the alliance
-- `"joined": [{"name": "Gabi", "from": "Wed"}]` — new member; `from` = first VS day they can be judged on (the day they joined)
-- `"aliases": {"spelling seen": "dashboard name"}` — same player, the report just spells the name differently (e.g. `DEADP♡♡L` / `DEADP♥♥L`). Saved for next time.
+add the right lines to `changes.csv` (`rename`, `left`, `joined`, `alias`) and run `--check` again.
 
 ## Rank rule (set by the alliance leaders)
-Applied when the update has `"rank_update": true`, the full power list and all five VS days:
+Applied when the update has the full power list and all five VS days (unless `no_rank_update`):
 - **To stay R3: at least 20 M of VS points every day, Monday to Friday. Otherwise R2.** (in force since the week of 30 Nov 2026)
 - R4 and R5 are not affected (their rank comes from the members screen).
 - Secondary accounts listed in `BASE_IGNORED` in `index.html` (`no stacy`, `*LUZ*`, …) are left out.

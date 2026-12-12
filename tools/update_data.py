@@ -4,6 +4,7 @@
 Usage:
   python3 tools/update_data.py data/updates/2026-12-12.json --check   # validate only, writes nothing
   python3 tools/update_data.py data/updates/2026-12-12.json           # apply
+  python3 tools/update_data.py data/updates/2026-12-12/ --check       # same, from a folder of CSV files (see CLAUDE.md)
 
 Every section of the update file is optional; give only what you have:
 {
@@ -38,7 +39,60 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 CHECK = "--check" in sys.argv
 if len(args) != 1:
     sys.exit(__doc__)
-U = json.load(open(args[0], encoding="utf8"))
+def num(x, unit_m=True):
+    """'304.98' '304.98M' '1.23B' '594.90K' '1,312,937,940' -> float (in M when unit_m)"""
+    t = str(x).strip().replace("\u202f", "").replace(" ", "")
+    m = re.fullmatch(r"([0-9.,]+)([KMB]?)", t, re.I)
+    if not m: raise ValueError(f"unreadable number '{x}'")
+    v, suf = m.group(1), m.group(2).upper()
+    if suf or not unit_m: v = v.replace(",", "") if v.count(",") != 1 or "." in v else v.replace(",", ".")
+    else: v = v.replace(",", "") if (v.count(",") > 1 or ("," in v and "." in v)) else v.replace(",", ".")
+    f = float(v)
+    if not unit_m: return f
+    return f * {"": 1, "M": 1, "B": 1000, "K": 0.001}[suf]
+
+def from_folder(d):
+    """Folder of CSV files (UTF-8, comma or semicolon separated, header row) -> update dict. See CLAUDE.md."""
+    import csv, glob
+    def rows(f):
+        txt = open(f, encoding="utf-8-sig").read()
+        dl = ";" if txt.split("\n", 1)[0].count(";") > txt.split("\n", 1)[0].count(",") else ","
+        return [{k.strip().lower(): (v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(txt.splitlines(), delimiter=dl) if any((v or "").strip() for v in r.values())]
+    U = {"snapshot": os.path.basename(os.path.normpath(d)), "rank_update": True}
+    f = os.path.join(d, "power.csv")
+    if os.path.exists(f): U["power"] = [[r["name"], num(r["power"]), r["rank"]] for r in rows(f)]
+    f = os.path.join(d, "march.csv")
+    if os.path.exists(f): U["march"] = [[r["name"], num(r["march"])] for r in rows(f) if r.get("march")]
+    vf = glob.glob(os.path.join(d, "vs_*.csv"))
+    if len(vf) > 1: sys.exit("only one vs_<monday>.csv per update")
+    if vf:
+        R = rows(vf[0]); days = [x for x in DAYS + ["Sat"] if R and x.lower() in R[0]]
+        U["vs"] = {"week": os.path.basename(vf[0])[3:-4], "days": {x: [[r["name"], num(r[x.lower()])] for r in R if r[x.lower()] != ""] for x in days}}
+    f = os.path.join(d, "changes.csv")
+    if os.path.exists(f):
+        for r in rows(f):
+            a, n, v = r["action"].lower(), r["name"], r.get("value", "")
+            if a == "rename": U.setdefault("renames", []).append([n, v])
+            elif a == "left": U.setdefault("left", []).append(n)
+            elif a == "joined": U.setdefault("joined", []).append({"name": n, "from": v or "Mon"})
+            elif a == "alias": U.setdefault("aliases", {})[n] = v
+            elif a == "no_rank_update": U["rank_update"] = False
+            else: sys.exit(f"changes.csv: unknown action '{a}'")
+    f = os.path.join(d, "events.csv")
+    if os.path.exists(f):
+        for r in rows(f):
+            ef = os.path.join(d, "event_" + r["id"] + ".csv")
+            if not os.path.exists(ef): sys.exit(f"missing {ef}")
+            R = rows(ef)
+            e = {k: r[k] for k in ("id", "type", "date", "label", "result", "unit") if r.get(k)}
+            e["rows"] = [[x["name"], num(x["value"], False)] for x in R if x.get("value")]
+            pl = [x["name"] for x in R if x.get("planned", "").lower() in ("yes", "y", "1", "true", "x")]
+            if pl: e["expected"] = pl
+            U.setdefault("events", []).append(e)
+    if not U.get("power") or "vs" not in U: U["rank_update"] = False
+    return U
+
+U = from_folder(args[0]) if os.path.isdir(args[0]) else json.load(open(args[0], encoding="utf8"))
 s = open(INDEX, encoding="utf8").read()
 
 def jspan(start_marker, end_marker):
@@ -107,6 +161,15 @@ if power:
     missing = sorted(n for n in current if n in cur_has_power and n not in in_list)
     if missing: errors.append("in the dashboard but not in the members list (left? renamed?): " + ", ".join(missing))
 
+if "--force" not in sys.argv:
+    if (power or march) and re.search(r'\{d:"%s",k:"(power|htp)"' % re.escape(U.get("snapshot", "")), s):
+        errors.append(f"readings dated {U.get('snapshot')} are already in index.html (already applied? use --force to add anyway)")
+    rawpart = s[s.index("const RAW"):s.index("const EXTRA_SNAPS")]
+    lastent = lambda n: (re.findall(r'\["' + re.escape(n) + r'",\d,[^\]]*\]', rawpart) or [""])[-1]
+    for o, n in renames:
+        if "{m:" in lastent(o): errors.append(f"rename: '{o}' was already renamed")
+    for n in left:
+        if "left:true" in lastent(n): errors.append(f"left: '{n}' is already marked as left")
 if errors:
     print("STOP - fix these before applying:\n  " + "\n  ".join(dict.fromkeys(errors)))
     sys.exit(1)
