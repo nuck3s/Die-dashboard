@@ -290,6 +290,7 @@ let ui = {vsWeek:null};
 let M = null;
 /*MODEL*/
 const LATEST="9999-12-31";
+const ni=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
 const S={tab:"players",q:"",rank:0,sort:"htp",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",chart:"power",sheet:null,from:null};
 try{ const s=JSON.parse(localStorage.getItem("die-v2b")||"{}"); ["sort","vsSort","chart"].forEach(k=>{ if(s[k]) S[k]=s[k]; }); }catch(e){}
 function remember(){ try{ localStorage.setItem("die-v2b",JSON.stringify({sort:S.sort,vsSort:S.vsSort,chart:S.chart})); }catch(e){} }
@@ -401,10 +402,14 @@ function copyOut(t){
 const evMember=(id,d)=>{ const s=M.series[id]; if(!s) return false; const lo=addDays(d,-14), hi=addDays(d,7); return s.power.concat(s.htp).some(x=>x.d>=lo&&x.d<=hi); };
 const EV=EVENTS.map((e,i)=>{
   const got={}; (e.rows||[]).forEach(([n,v],j)=>{ let id=nameToId[n]; id=id?M.resolve(id):M.names[norm(n)]; if(id&&got[id]==null) got[id]={v:+v||0,pos:j+1}; else if(!id) console.warn("Unknown event name",n); });
-  const members=everyone.filter(p=>evMember(p.id,e.date)||got[p.id]).map(p=>p.id);
-  return Object.assign({key:e.id||("ev"+i),label:e.label||e.type,unit:e.unit||"points"},e,{got,members,took:members.filter(id=>got[id]&&got[id].v>0)});
+  const rid=n=>{ let id=nameToId[n]; id=id?M.resolve(id):M.names[norm(n)]; if(!id) console.warn("Unknown event name",n); return id; };
+  const planned=e.expected?e.expected.map(rid).filter(Boolean):null;
+  const members=planned?[...new Set(planned.concat(Object.keys(got)))]:everyone.filter(p=>evMember(p.id,e.date)||got[p.id]).map(p=>p.id);
+  return Object.assign({key:e.id||("ev"+i),label:e.label||e.type,unit:e.unit||"points"},e,{got,planned,members,took:members.filter(id=>got[id]&&got[id].v>0)});
 }).sort((a,b)=>b.date.localeCompare(a.date));
 const evTypes=[...new Set(EV.map(e=>e.type))];
+function evLine(e){ if(!e.planned) return `${short(e.date)}, ${e.took.length} of ${e.members.length} members took part`;
+  const abs=e.planned.filter(id=>!(e.got[id]&&e.got[id].v>0)).length; return `${short(e.date)}, ${e.took.length} took part, ${abs} planned player${abs===1?"":"s"} absent`; }
 function partOf(id,type){ const L=EV.filter(e=>(!type||e.type===type)&&e.members.includes(id)); const n=L.filter(e=>e.got[id]&&e.got[id].v>0).length; return {L,n,of:L.length,pct:L.length?n/L.length:null}; }
 function renderEvents(){
   if(!S.evType||!evTypes.includes(S.evType)) S.evType=evTypes.includes("Reservoir Raid")?"Reservoir Raid":evTypes[0]||null;
@@ -414,19 +419,20 @@ function renderEvents(){
   if(!EV.length){ box.innerHTML=`<div class="empty"><p style="margin:0 0 6px;font-weight:600;color:var(--ink)">No event report yet</p><p style="margin:0">Each post-event report (Reservoir Raid and others) adds an entry here with who took part and their score. The Players tab then shows each member's participation rate across events.</p></div>`; return; }
   const L=EV.filter(e=>e.type===S.evType);
   if(S.evMode==="list"){
-    box.innerHTML=`<ul class="list">`+L.map(e=>{ const pct=e.members.length?e.took.length/e.members.length:0;
-      return `<li><a class="erow" href="#${e.key}"><span><span class="nm">${esc(e.label)}</span><br><span class="meta">${short(e.date)}, ${e.took.length} of ${e.members.length} members took part</span></span><span class="pct">${Math.round(pct*100)}%</span><span class="meter${pct<.6?" lo":""}" style="--w:${(pct*100).toFixed(0)}%"><i></i></span></a></li>`; }).join("")+`</ul>`;
+    box.innerHTML=`<ul class="list">`+L.map(e=>{ const base=e.planned||e.members, pct=base.length?base.filter(id=>e.got[id]&&e.got[id].v>0).length/base.length:0;
+      return `<li><a class="erow" href="#${e.key}"><span><span class="nm">${esc(e.label)}</span><br><span class="meta">${evLine(e)}</span></span><span class="pct">${Math.round(pct*100)}%</span><span class="meter${pct<.6?" lo":""}" style="--w:${(pct*100).toFixed(0)}%"><i></i></span></a></li>`; }).join("")+`</ul>`;
   } else {
     const R=M.visible.map(p=>({p,x:partOf(p.id,S.evType)})).filter(r=>r.x.of).sort((a,b)=>a.x.pct-b.x.pct||a.p.name.localeCompare(b.p.name,"en"));
-    box.innerHTML=`<p class="count">Sorted from the lowest participation. Counts only events held while the player was a member.</p><ul class="list">`+R.map(r=>`<li><a class="erow" href="#${r.p.id}"><span><span class="nm">${esc(r.p.name)}</span><br><span class="meta">${r.x.n} of ${r.x.of} events</span></span><span class="pct">${Math.round(r.x.pct*100)}%</span><span class="meter${r.x.pct<.6?" lo":""}" style="--w:${(r.x.pct*100).toFixed(0)}%"><i></i></span></a></li>`).join("")+`</ul>`;
+    box.innerHTML=`<p class="count">Sorted from the lowest participation. For events with a team roster, only players planned in it or who played count.</p><ul class="list">`+R.map(r=>`<li><a class="erow" href="#${r.p.id}"><span><span class="nm">${esc(r.p.name)}</span><br><span class="meta">${r.x.n} of ${r.x.of} events</span></span><span class="pct">${Math.round(r.x.pct*100)}%</span><span class="meter${r.x.pct<.6?" lo":""}" style="--w:${(r.x.pct*100).toFixed(0)}%"><i></i></span></a></li>`).join("")+`</ul>`;
   }
 }
 function eventSheet(e){
   const rows=Object.entries(e.got).sort((a,b)=>a[1].pos-b[1].pos);
   const miss=e.members.filter(id=>!(e.got[id]&&e.got[id].v>0)).map(id=>M.byId[id]);
-  return head(`<h2 id="pName">${esc(e.label)}</h2><div class="rkl">${short(e.date)}, ${e.took.length} of ${e.members.length} members took part</div>`)+
-    `<div class="psec"><h3>Ranking <span>${esc(e.unit)}</span></h3><table class="t"><tbody>${rows.map(([id,g])=>`<tr><td style="width:2.5em;color:var(--mut)">${g.pos}</td><td><a href="#${id}">${esc(M.byId[id].name)}</a></td><td class="r">${nf.format(g.v)}</td></tr>`).join("")}</tbody></table></div>`+
-    (miss.length?`<div class="psec"><h3>Did not take part <span>${miss.length}</span></h3><ul class="hist">${miss.map(p=>`<li><a href="#${p.id}">${esc(p.name)}</a>${rkb(p.left?0:p.rank)}</li>`).join("")}</ul></div>`:"");
+  const res=id=>e.planned&&!e.planned.includes(id)?` <small style="color:var(--mut)">reserve</small>`:"";
+  return head(`<h2 id="pName">${esc(e.label)}</h2><div class="rkl">${evLine(e)}</div>${e.result?`<p class="aka">${esc(e.result)}</p>`:""}`)+
+    `<div class="psec"><h3>Ranking <span>${esc(e.unit)}</span></h3><table class="t"><tbody>${rows.map(([id,g])=>`<tr><td style="width:2.5em;color:var(--mut)">${g.pos}</td><td><a href="#${id}">${esc(M.byId[id].name)}</a>${res(id)}</td><td class="r">${ni.format(g.v)}</td></tr>`).join("")}</tbody></table></div>`+
+    (miss.length?`<div class="psec"><h3>${e.planned?"Planned but absent":"Did not take part"} <span>${miss.length}</span></h3><ul class="hist">${miss.map(p=>`<li><a href="#${p.id}">${esc(p.name)}</a>${rkb(p.left?0:p.rank)}</li>`).join("")}</ul></div>`:"");
 }
 
 /* ---------- Player sheet ---------- */
@@ -465,7 +471,7 @@ function playerSheet(id){
   const rh=M.vsWeeks.slice().reverse().map(w=>({w,l:(M.baseLog[w]||{})[id]})).filter(r=>r.l&&r.l.from!==r.l.to);
   if(rh.length) h+=`<div class="psec"><h3>Rank history</h3><ul class="hist">${rh.map(r=>`<li><span>${wk(r.w)}</span><span class="move">${rkb(r.l.from)}<span aria-hidden="true">›</span>${rkb(r.l.to)}</span></li>`).join("")}</ul></div>`;
   const pe=partOf(id,null);
-  h+=`<div class="psec"><h3>Events ${pe.of?`<span>${pe.n} of ${pe.of}</span>`:""}</h3>${pe.of?`<ul class="hist">${pe.L.map(e=>{ const g=e.got[id]; return `<li><a href="#${e.key}">${esc(e.label)}, ${short(e.date)}</a><span class="${g&&g.v>0?"":"down"}">${g&&g.v>0?"#"+g.pos+", "+nf.format(g.v):"Missed"}</span></li>`; }).join("")}</ul>`:`<p class="empty" style="margin:0">No event report includes this player yet.</p>`}</div>`;
+  h+=`<div class="psec"><h3>Events ${pe.of?`<span>${pe.n} of ${pe.of}</span>`:""}</h3>${pe.of?`<ul class="hist">${pe.L.map(e=>{ const g=e.got[id]; return `<li><a href="#${e.key}">${esc(e.label)}, ${short(e.date)}</a><span class="${g&&g.v>0?"":"down"}">${g&&g.v>0?"#"+g.pos+", "+ni.format(g.v):"Missed"}</span></li>`; }).join("")}</ul>`:`<p class="empty" style="margin:0">No event report includes this player yet.</p>`}</div>`;
   return h;
 }
 
