@@ -204,11 +204,27 @@ details.more summary span{font-size:15px;color:var(--mut);font-weight:400}
 .meter{grid-column:1/-1;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;width:var(--w);background:var(--olive)}
 .meter.lo i{background:var(--bad)}
+[hidden]{display:none!important}
+.grid{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gr{display:grid;gap:4px;align-items:center;padding:0 10px;min-height:34px;text-decoration:none;color:inherit}
+.gr+.gr{border-top:1px solid var(--line)}
+a.gr:hover{background:var(--sunk)}
+.gh{position:sticky;top:0;background:var(--sunk);font-size:12px;color:var(--mut);min-height:40px;z-index:1}
+.gh a{display:flex;flex-direction:column;align-items:center;line-height:1.1;text-decoration:none;color:var(--mut)}
+.gh a b{color:var(--ink);font:700 12px/1.1 var(--cond)}
+.gr .nm{display:flex;align-items:center;gap:6px;min-width:0;font:600 16px/1.2 var(--cond);font-stretch:75%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .nm .rk{flex:none;transform:scale(.85)}
+.gr i{justify-self:center;width:12px;height:12px;border-radius:50%}
+.gr i.c2{background:var(--olive)}
+.gr i.c1{border:2px solid var(--bad);box-sizing:border-box}
+.gr i.c0{width:10px;height:2px;border-radius:1px;background:var(--line)}
+.gr .r{text-align:right;font:700 16px/1 var(--cond);font-stretch:75%}
+.gr .r.lo{color:var(--bad)}
 </style>
 <section class="view" id="v-events" hidden>
   <div class="vh"><div><h1>Events</h1><p id="evSub">Participation in alliance events, from post-event reports.</p></div></div>
   <div class="chips" id="evTypes" role="group" aria-label="Event type"></div>
-  <div class="seg" role="group" aria-label="Show"><button type="button" data-ev="list" aria-pressed="true">Events</button><button type="button" data-ev="who" aria-pressed="false">Players</button></div>
+  <div class="seg" role="group" aria-label="Show"><button type="button" data-ev="list" aria-pressed="true">Events</button><button type="button" data-ev="who" aria-pressed="false">Players</button><button type="button" data-ev="grid" aria-pressed="false">Overview</button></div>
   <div id="evBody"></div>
 </section>
 </main>
@@ -367,9 +383,9 @@ function renderVS(){
   const ok=rows.filter(r=>r.p.rank<=3&&!r.ign&&missDays(r.v).length===0).length, elig=rows.filter(r=>r.p.rank<=3&&!r.ign).length;
   $("#vsSub").textContent=ent.length?`Days entered: ${ent[0]}${ent.length>1?"–"+ent[ent.length-1]:""}`:"No days entered for this week";
   $("#vsStrip").innerHTML=`<div><b>${val(rows.reduce((a,r)=>a+r.v.total,0))}</b><span>Alliance total</span></div><div><b>${ok} / ${elig}</b><span>R1–R3 at 20 M every day</span></div><div><b>${rows.filter(r=>r.v.total<100).length}</b><span>Under 100 M Mon–Fri</span></div>`;
-  const F=[["all","All"],["miss","Under 20 M on a day"],["low","Under 100 M Mon–Fri"]];
+  const F=[["all","All"],["miss","Under 20 M on a day"],["low","Under 100 M Mon–Fri"],["zero","No score Mon–Fri"]];
   $("#vsChips").innerHTML=F.map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${S.vsF===k}">${l}</button>`).join("");
-  let L=rows.filter(r=>match(r.p,S.vq)&&(S.vsF==="all"||(S.vsF==="miss"?missDays(r.v).length>0:r.v.total<100)));
+  let L=rows.filter(r=>match(r.p,S.vq)&&(S.vsF==="all"||(S.vsF==="miss"?missDays(r.v).length>0:S.vsF==="zero"?!(r.v.total>0):r.v.total<100)));
   if(S.vsSort==="name") L.sort((a,b)=>a.p.name.localeCompare(b.p.name,"en"));
   else if(S.vsSort==="min") L.sort((a,b)=>minDay(a.v)-minDay(b.v));
   else L.sort((a,b)=>b.v.total-a.v.total);
@@ -415,11 +431,13 @@ function evLine(e){ if(!e.planned) return `${short(e.date)}, ${e.took.length} of
 function partOf(id,type){ const L=EV.filter(e=>(!type||e.type===type)&&e.members.includes(id)); const n=L.filter(e=>e.got[id]&&e.got[id].v>0).length; return {L,n,of:L.length,pct:L.length?n/L.length:null}; }
 function renderEvents(){
   if(!S.evType||!evTypes.includes(S.evType)) S.evType=evTypes.includes("Reservoir Raid")?"Reservoir Raid":evTypes[0]||null;
+  $("#evTypes").hidden=S.evMode==="grid";
   $("#evTypes").innerHTML=evTypes.map(t=>`<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t===S.evType}">${esc(t)}</button>`).join("");
   document.querySelectorAll("[data-ev]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ev===S.evMode)));
   const box=$("#evBody");
   if(!EV.length){ box.innerHTML=`<div class="empty"><p style="margin:0 0 6px;font-weight:600;color:var(--ink)">No event report yet</p><p style="margin:0">Each post-event report (Reservoir Raid and others) adds an entry here with who took part and their score. The Players tab then shows each member's participation rate across events.</p></div>`; return; }
   const L=EV.filter(e=>e.type===S.evType);
+  if(S.evMode==="grid"){ box.innerHTML=evGrid(); return; }
   if(S.evMode==="list"){
     box.innerHTML=`<ul class="list">`+L.map(e=>{ const base=e.planned||e.members, pct=base.length?base.filter(id=>e.got[id]&&e.got[id].v>0).length/base.length:0;
       return `<li><a class="erow" href="#${e.key}"><span><span class="nm">${esc(e.label)}</span><br><span class="meta">${evLine(e)}</span></span><span class="pct">${Math.round(pct*100)}%</span><span class="meter${pct<.6?" lo":""}" style="--w:${(pct*100).toFixed(0)}%"><i></i></span></a></li>`; }).join("")+`</ul>`;
@@ -427,6 +445,16 @@ function renderEvents(){
     const R=M.visible.map(p=>({p,x:partOf(p.id,S.evType)})).filter(r=>r.x.of).sort((a,b)=>a.x.pct-b.x.pct||a.p.name.localeCompare(b.p.name,"en"));
     box.innerHTML=`<p class="count">Sorted from the lowest participation. For events with a team roster, only players planned in it or who played count.</p><ul class="list">`+R.map(r=>`<li><a class="erow" href="#${r.p.id}"><span><span class="nm">${esc(r.p.name)}</span><br><span class="meta">${r.x.n} of ${r.x.of} events</span></span><span class="pct">${Math.round(r.x.pct*100)}%</span><span class="meter${r.x.pct<.6?" lo":""}" style="--w:${(r.x.pct*100).toFixed(0)}%"><i></i></span></a></li>`).join("")+`</ul>`;
   }
+}
+const evAbbr=t=>t.split(/\s+/).map(w=>w[0]).join("").toUpperCase().slice(0,3);
+function evGrid(){
+  const C=EV.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const R=M.visible.map(p=>{ const cells=C.map(e=>e.got[p.id]&&e.got[p.id].v>0?2:e.members.includes(p.id)?1:0); const of=cells.filter(c=>c).length, n=cells.filter(c=>c===2).length; return {p,cells,of,n,pct:of?n/of:null}; })
+    .filter(r=>r.of).sort((a,b)=>a.pct-b.pct||a.n-b.n||a.p.name.localeCompare(b.p.name,"en"));
+  const cols=`grid-template-columns:minmax(0,1fr) repeat(${C.length},26px) 44px`;
+  const hd=`<div class="gr gh" style="${cols}"><span>${R.length} players</span>${C.map(e=>`<a href="#${e.key}" title="${esc(e.label)}, ${short(e.date)}"><b>${evAbbr(e.type)}</b>${e.date.slice(8)}/${+e.date.slice(5,7)}</a>`).join("")}<span class="r">%</span></div>`;
+  const ic=["<i class=\"c0\" title=\"Not counted\"></i>","<i class=\"c1\" title=\"Absent\"></i>","<i class=\"c2\" title=\"Took part\"></i>"];
+  return `<p class="count">One line per player, events from oldest to newest. Filled dot: took part. Red ring: absent. Dash: not counted (not planned, or not in the alliance yet).</p><div class="grid">`+hd+R.map(r=>`<a class="gr" style="${cols}" href="#${r.p.id}"><span class="nm">${rkb(r.p.rank)}${esc(r.p.name)}</span>${r.cells.map(c=>ic[c]).join("")}<span class="r${r.pct<.6?" lo":""}">${Math.round(r.pct*100)}</span></a>`).join("")+`</div>`;
 }
 function eventSheet(e){
   const rows=Object.entries(e.got).sort((a,b)=>a[1].pos-b[1].pos);
