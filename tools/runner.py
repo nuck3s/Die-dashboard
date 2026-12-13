@@ -252,7 +252,12 @@ def plan(out_dir="/tmp/dbsync"):
     batches, cur, size = [], [], 0
     for p in ch:
         op = {"op": "set", "path": p, "data": X[p]}
-        if st.get(p, {}).get("v"): op["ifVersion"] = st[p]["v"]
+        if st.get(p, {}).get("v"):
+            op["ifVersion"] = st[p]["v"]
+            kh = st[p].get("kh")
+            if kh and set(kh) == set(X[p]):   # same fields as last written: send only the changed ones
+                op = {"op": "update", "path": p, "ifVersion": st[p]["v"],
+                      "data": {k: v for k, v in X[p].items() if kh[k] != dbdocs.doc_hash(v)}}
         n = len(dbdocs.canon(op))
         if cur and (len(cur) == 50 or size + n > 60000 or p == "state/current"):
             batches.append(cur); cur, size = [], 0
@@ -271,8 +276,11 @@ def synced(batch, versions):
     B = json.load(open(batch)); V = json.loads(versions)
     if len(B) != len(V): sys.exit(f"{len(B)} ops but {len(V)} versions")
     st = json.load(open(DBSTATE)) if os.path.exists(DBSTATE) else {}
+    X = dbdocs.docs(dbdocs.load())
     for o, v in zip(B, V):
-        st[o["path"]] = {"h": dbdocs.doc_hash(o["data"]), "v": int(v["version"] if isinstance(v, dict) else v)}
+        full = X[o["path"]] if o["op"] == "update" else o["data"]
+        st[o["path"]] = {"h": dbdocs.doc_hash(full), "v": int(v["version"] if isinstance(v, dict) else v),
+                         "kh": {k: dbdocs.doc_hash(x) for k, x in full.items()}}
     json.dump(st, open(DBSTATE, "w", encoding="utf8"), indent=1, sort_keys=True)
     print(f"recorded {len(B)} documents"); return 0
 
