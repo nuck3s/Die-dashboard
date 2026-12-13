@@ -678,5 +678,179 @@
     91211796
    ]
   ]
+ },
+ {
+  "id": "rr-2026-12-13",
+  "type": "Reservoir Raid",
+  "date": "2026-12-13",
+  "label": "Reservoir Raid 13 Dec",
+  "result": "Top solo points: Marik 2,180,861",
+  "unit": "Solo points",
+  "rows": [
+   [
+    "Marik",
+    2180861
+   ],
+   [
+    "Raveneyes",
+    2098619
+   ],
+   [
+    "Tekkno",
+    2079460
+   ],
+   [
+    "Julie",
+    2035614
+   ],
+   [
+    "future mouse",
+    1762704
+   ],
+   [
+    "GL1gs",
+    1549026
+   ],
+   [
+    "Super Dragon",
+    1453614
+   ],
+   [
+    "Scylla's trace",
+    1357619
+   ],
+   [
+    "xyzzy",
+    1189044
+   ],
+   [
+    "Gallus",
+    1185601
+   ],
+   [
+    "Yokai",
+    1183211
+   ],
+   [
+    "Alma Ní Morrigan",
+    1175410
+   ],
+   [
+    "Tequila MFcK",
+    1175344
+   ],
+   [
+    "CroaporlGironoon",
+    1134195
+   ],
+   [
+    "★Simba★",
+    1008100
+   ],
+   [
+    "Drako Noctis",
+    953585
+   ],
+   [
+    "Kirke",
+    921529
+   ],
+   [
+    "xOxOx",
+    881936
+   ],
+   [
+    "Dorogoi_obnal",
+    846369
+   ],
+   [
+    "nuckes",
+    846084
+   ],
+   [
+    "Nikson",
+    804253
+   ],
+   [
+    "Huberus",
+    788740
+   ],
+   [
+    "apoLLo",
+    572072
+   ],
+   [
+    "FinFox",
+    388024
+   ],
+   [
+    "Megan",
+    387222
+   ],
+   [
+    "FraGØween",
+    364484
+   ],
+   [
+    "Jey",
+    288108
+   ],
+   [
+    "Winter Flower",
+    255702
+   ],
+   [
+    "TiTaN",
+    205086
+   ],
+   [
+    "Effe",
+    134810
+   ],
+   [
+    "Frigmo",
+    0
+   ],
+   [
+    "Ancient One",
+    0
+   ],
+   [
+    "Vespera",
+    0
+   ]
+  ],
+  "expected": [
+   "Marik",
+   "Raveneyes",
+   "Tekkno",
+   "Julie",
+   "future mouse",
+   "GL1gs",
+   "Super Dragon",
+   "Scylla's trace",
+   "xyzzy",
+   "Gallus",
+   "Yokai",
+   "Alma Ní Morrigan",
+   "Tequila MFcK",
+   "CroaporlGironoon",
+   "★Simba★",
+   "Drako Noctis",
+   "Kirke",
+   "xOxOx",
+   "Dorogoi_obnal",
+   "nuckes",
+   "Nikson",
+   "Huberus",
+   "apoLLo",
+   "Megan",
+   "FraGØween",
+   "Jey",
+   "Winter Flower",
+   "Frigmo",
+   "Ancient One",
+   "Vespera"
+  ]
  }
 ]
