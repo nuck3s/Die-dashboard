@@ -1,0 +1,173 @@
+{
+ "type": "event",
+ "id": "rr-2026-12-13",
+ "event": "Reservoir Raid",
+ "date": "2026-12-13",
+ "label": "Reservoir Raid 13 Dec",
+ "result": "Top solo points: Marik 2,180,861",
+ "unit": "Solo points",
+ "players": [
+  {
+   "name": "Marik",
+   "value": "2,180,861",
+   "planned": true
+  },
+  {
+   "name": "Raveneyes",
+   "value": "2,098,619",
+   "planned": true
+  },
+  {
+   "name": "Tekkno",
+   "value": "2,079,460",
+   "planned": true
+  },
+  {
+   "name": "Julie",
+   "value": "2,035,614",
+   "planned": true
+  },
+  {
+   "name": "future mouse",
+   "value": "1,762,704",
+   "planned": true
+  },
+  {
+   "name": "GL1gs",
+   "value": "1,549,026",
+   "planned": true
+  },
+  {
+   "name": "Super Dragon",
+   "value": "1,453,614",
+   "planned": true
+  },
+  {
+   "name": "Scylla's trace",
+   "value": "1,357,619",
+   "planned": true
+  },
+  {
+   "name": "xyzzy",
+   "value": "1,189,044",
+   "planned": true
+  },
+  {
+   "name": "Gallus",
+   "value": "1,185,601",
+   "planned": true
+  },
+  {
+   "name": "Yokai",
+   "value": "1,183,211",
+   "planned": true
+  },
+  {
+   "name": "Alma Ní Morrigan",
+   "value": "1,175,410",
+   "planned": true
+  },
+  {
+   "name": "Tequila MFcK",
+   "value": "1,175,344",
+   "planned": true
+  },
+  {
+   "name": "CroaporlGironoon",
+   "value": "1,134,195",
+   "planned": true
+  },
+  {
+   "name": "★Simba★",
+   "value": "1,008,100",
+   "planned": true
+  },
+  {
+   "name": "Drako Noctis",
+   "value": "953,585",
+   "planned": true
+  },
+  {
+   "name": "Kirke",
+   "value": "921,529",
+   "planned": true
+  },
+  {
+   "name": "xOxOx",
+   "value": "881,936",
+   "planned": true
+  },
+  {
+   "name": "Dorogoi_obnal",
+   "value": "846,369",
+   "planned": true
+  },
+  {
+   "name": "nuckes",
+   "value": "846,084",
+   "planned": true
+  },
+  {
+   "name": "Nikson",
+   "value": "804,253",
+   "planned": true
+  },
+  {
+   "name": "Huberus",
+   "value": "788,740",
+   "planned": true
+  },
+  {
+   "name": "apoLLo",
+   "value": "572,072",
+   "planned": true
+  },
+  {
+   "name": "FinFox",
+   "value": "388,024"
+  },
+  {
+   "name": "Megan",
+   "value": "387,222",
+   "planned": true
+  },
+  {
+   "name": "FraGØween",
+   "value": "364,484",
+   "planned": true
+  },
+  {
+   "name": "Jey",
+   "value": "288,108",
+   "planned": true
+  },
+  {
+   "name": "Winter Flower",
+   "value": "255,702",
+   "planned": true
+  },
+  {
+   "name": "TiTaN",
+   "value": "205,086"
+  },
+  {
+   "name": "Effe",
+   "value": "134,810"
+  },
+  {
+   "name": "Frigmo",
+   "value": 0,
+   "planned": true
+  },
+  {
+   "name": "Ancient One",
+   "value": 0,
+   "planned": true
+  },
+  {
+   "name": "Vespera",
+   "value": 0,
+   "planned": true
+  }
+ ]
+}
