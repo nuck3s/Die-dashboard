@@ -1,0 +1,187 @@
+{
+ "type": "event",
+ "id": "gp-2026-12-13",
+ "event": "Ghoulion Pursuit",
+ "date": "2026-12-13",
+ "label": "Ghoulion Pursuit (Lv.1 Deviant Swiper)",
+ "result": "Completed, 81 rallies, 129.96 B total damage, MVP Super Dragon",
+ "unit": "Damage",
+ "players": [
+  {
+   "name": "Super Dragon",
+   "value": "22,249,392,729"
+  },
+  {
+   "name": "Julie",
+   "value": "16,479,531,115"
+  },
+  {
+   "name": "KAI KIM",
+   "value": "7387813171"
+  },
+  {
+   "name": "བེགརྒྱུ",
+   "value": "6,366,933,480"
+  },
+  {
+   "name": "Winter Flower",
+   "value": "5,879,474,896"
+  },
+  {
+   "name": "Gallus",
+   "value": "5,809,072,912"
+  },
+  {
+   "name": "future mouse",
+   "value": "5,508,670,956"
+  },
+  {
+   "name": "KaKtUs",
+   "value": "5,399,175,288"
+  },
+  {
+   "name": "FrostFang",
+   "value": "4,883,939,084"
+  },
+  {
+   "name": "Megan",
+   "value": "4,625,435,124"
+  },
+  {
+   "name": "Vestnik",
+   "value": "3,698,922,344"
+  },
+  {
+   "name": "Marik",
+   "value": "3,482,376,772"
+  },
+  {
+   "name": "Tequila MFcK",
+   "value": "3,216,068,552"
+  },
+  {
+   "name": "Raveneyes",
+   "value": "2,999,999,997"
+  },
+  {
+   "name": "Huberus",
+   "value": "2,638,175,572"
+  },
+  {
+   "name": "GL1gs",
+   "value": "2,537,558,178"
+  },
+  {
+   "name": "nuckes",
+   "value": "2,403,256,978"
+  },
+  {
+   "name": "lordargent",
+   "value": "2,239,384,304"
+  },
+  {
+   "name": "DEADP♡♡L",
+   "value": "2,220,819,964"
+  },
+  {
+   "name": "Maria!",
+   "value": "2,057,301,540"
+  },
+  {
+   "name": "Fulla",
+   "value": "1,744,302,760"
+  },
+  {
+   "name": "Jey",
+   "value": "1,736,851,980"
+  },
+  {
+   "name": "Møñå",
+   "value": "1,354,922,776"
+  },
+  {
+   "name": "Sneak",
+   "value": "1,287,638,780"
+  },
+  {
+   "name": "Drako Noctis",
+   "value": "1,084,494,992"
+  },
+  {
+   "name": "Bonbona",
+   "value": "1,068,730,976"
+  },
+  {
+   "name": "Per$iano",
+   "value": "1,054,846,580"
+  },
+  {
+   "name": "Roni",
+   "value": "1,006,206,576"
+  },
+  {
+   "name": "xyzzy",
+   "value": "999,999,999"
+  },
+  {
+   "name": "Tekkno",
+   "value": "999,999,999"
+  },
+  {
+   "name": "FinFox",
+   "value": "770,577,192"
+  },
+  {
+   "name": "TiTaN",
+   "value": "769,363,980"
+  },
+  {
+   "name": "Ancient One",
+   "value": "677,062,197"
+  },
+  {
+   "name": "$L@YeR",
+   "value": "637,373,584"
+  },
+  {
+   "name": "Alma Ní Morrigan",
+   "value": "590,496,397"
+  },
+  {
+   "name": "Djafer",
+   "value": "429,432,396"
+  },
+  {
+   "name": "SteRal040",
+   "value": "337,806,596"
+  },
+  {
+   "name": "monk",
+   "value": "274,286,396"
+  },
+  {
+   "name": "ShadowWhimp",
+   "value": "261,408,596"
+  },
+  {
+   "name": "Twoflower",
+   "value": "212,815,596"
+  },
+  {
+   "name": "BigBossLedy",
+   "value": "196,434,996"
+  },
+  {
+   "name": "Blacksabat",
+   "value": "187,776,996"
+  },
+  {
+   "name": "Bachi",
+   "value": "104,688,396"
+  },
+  {
+   "name": "SEMB",
+   "value": "91,211,796"
+  }
+ ]
+}
