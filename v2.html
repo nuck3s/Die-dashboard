@@ -59,6 +59,7 @@ select{height:46px;border-radius:10px;border:1px solid var(--line);background:va
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;margin-bottom:8px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.chip .n{font-weight:400;opacity:.75;margin-left:2px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{color:var(--mut);font-size:14px;margin:0 0 6px}
 .rk{display:inline-grid;place-items:center;width:34px;height:26px;border-radius:6px;font:700 14px/1 var(--cond);font-stretch:75%;color:var(--card);background:var(--r3);flex:none}
@@ -189,6 +190,7 @@ details.more summary span{font-size:15px;color:var(--mut);font-weight:400}
 </style>
 <section class="view" id="v-ranks" hidden>
   <div class="vh"><div><h1>Rank changes</h1><p id="rkSub"></p></div><select id="rkWeek" aria-label="Week"></select></div>
+  <div class="chips" id="rkfChips" role="group" aria-label="Filter"></div>
   <div id="rkBody"></div>
 </section>
 
@@ -506,7 +508,7 @@ function rankText(w){
 
 const LATEST="9999-12-31";
 const ni=new Intl.NumberFormat("en-US",{maximumFractionDigits:2});
-const S={tab:"players",q:"",rank:0,sort:"htp",vq:"",vsF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",gS:{k:"pct",d:1},eS:{k:"pos",d:1},chart:"power",sheet:null,from:null};
+const S={tab:"players",q:"",rank:0,sort:"htp",vq:"",vsF:"all",rkF:"all",vsSort:"total",vsW:null,rkW:null,evType:null,evMode:"list",gS:{k:"pct",d:1},eS:{k:"pos",d:1},chart:"power",sheet:null,from:null};
 try{ const s=JSON.parse(localStorage.getItem("die-v2b")||"{}"); ["sort","vsSort","chart"].forEach(k=>{ if(s[k]) S[k]=s[k]; }); }catch(e){}
 function remember(){ try{ localStorage.setItem("die-v2b",JSON.stringify({sort:S.sort,vsSort:S.vsSort,chart:S.chart})); }catch(e){} }
 
@@ -598,15 +600,20 @@ function renderRanks(){
   weeksSel($("#rkWeek"),w);
   const P=planOf(w), full=vsEntered(w).includes("Fri"), nr=w>=NEW_RULE_FROM;
   $("#rkSub").textContent=(full?"Final":"Provisional")+" for the "+wk(w)+(full?"":", Friday not entered yet");
-  const ch=P.elig.filter(r=>r.to!==r.from), up=ch.filter(r=>r.to>r.from).sort((a,b)=>b.total-a.total), dn=ch.filter(r=>r.to<r.from).sort((a,b)=>a.total-b.total);
-  const same=P.elig.filter(r=>r.to===r.from).sort((a,b)=>b.to-a.to||b.total-a.total);
+  const RF=[["all","All"],["miss","Under 20 M on a day"],["low","Under 100 M Mon–Fri"],["both","Both"]];
+  const rf={all:()=>true, miss:r=>missDays(r.v).length>0, low:r=>r.total<100, both:r=>missDays(r.v).length>0&&r.total<100};
+  const keep=rf[S.rkF]||rf.all;
+  const allR=P.elig.concat(P.ignored);
+  $("#rkfChips").innerHTML=RF.map(([k,l])=>`<button class="chip" type="button" data-f="${k}" aria-pressed="${S.rkF===k}">${l} <span class="n">${allR.filter(rf[k]).length}</span></button>`).join("");
+  const ch=P.elig.filter(r=>r.to!==r.from&&keep(r)), up=ch.filter(r=>r.to>r.from).sort((a,b)=>b.total-a.total), dn=ch.filter(r=>r.to<r.from).sort((a,b)=>a.total-b.total);
+  const same=P.elig.filter(r=>r.to===r.from&&keep(r)).sort((a,b)=>b.to-a.to||b.total-a.total);
   const line=r=>{ const m=nr?missDays(r.v):[]; return `<li><a class="rrow" href="#${r.p.id}"><span class="nm">${esc(r.p.name)}</span><span class="move">${rkb(r.from)}<span aria-hidden="true">›</span>${rkb(r.to)}</span><span class="why${m.length?" bad":""}">${nr?(m.length?"Under 20 M on "+m.join(", "):"20 M or more every day"):esc(r.reason||"")}, ${val(r.total)} M total</span></a></li>`; };
   const sec=(t,L)=>L.length?`<h2 class="rsec">${t} <span>${L.length}</span></h2><ul class="list">${L.map(line).join("")}</ul>`:"";
   $("#rkBody").innerHTML=`<div class="rule"><p>${nr?`To stay <b>R3</b>, a player needs at least <b>20 M of VS every day</b>, Monday to Friday. Anyone below on a day goes to R2. R4 and above and secondary accounts are not affected.`:`Mon–Fri total under ${VS_MIN} M → R1, top ${VS_TOP} by total → R3, everyone else → R2.`}</p>
     <div class="acts"><button class="btn" type="button" data-copy="chg">Copy changes</button><button class="btn" type="button" data-copy="r3">Copy R3 list</button></div></div>`+
-    (ch.length?"":`<p class="empty">No rank change for this week.</p>`)+sec("Promote",up)+sec("Demote",dn)+
+    (S.rkF!=="all"?`<p class="count">Filter: ${RF.find(x=>x[0]===S.rkF)[1].toLowerCase()}${S.rkF==="both"?" (under 20 M on at least one day and under 100 M Mon–Fri)":""}. The copy buttons still copy every change.</p>`:"")+(ch.length?"":`<p class="empty">${S.rkF==="all"?"No rank change for this week.":"No rank change in this filter."}</p>`)+sec("Promote",up)+sec("Demote",dn)+
     (same.length?`<details class="more"><summary>Unchanged <span>${same.length}</span></summary><ul class="list">${same.map(line).join("")}</ul></details>`:"")+
-    (P.ignored.length?`<details class="more"><summary>Secondary accounts <span>${P.ignored.length}</span></summary><ul class="list">${P.ignored.map(r=>`<li><a class="rrow" href="#${r.p.id}"><span class="nm">${esc(r.p.name)}</span><span class="move">${rkb(r.from)} stays</span></a></li>`).join("")}</ul></details>`:"");
+    (P.ignored.filter(keep).length?`<details class="more"><summary>Secondary accounts <span>${P.ignored.filter(keep).length}</span></summary><ul class="list">${P.ignored.filter(keep).map(r=>`<li><a class="rrow" href="#${r.p.id}"><span class="nm">${esc(r.p.name)}</span><span class="move">${rkb(r.from)} stays</span></a></li>`).join("")}</ul></details>`:"");
 }
 function copyOut(t){
   const fb=()=>{ $("#cpText").value=t; const d=$("#dlgCopy"); d.showModal(); setTimeout(()=>$("#cpText").select(),30); };
@@ -792,6 +799,7 @@ $("#vsSort").value=S.vsSort;
 $("#vsSort").addEventListener("change",e=>{ S.vsSort=e.target.value; remember(); renderVS(); });
 $("#vsChips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.vsF=b.dataset.f; renderVS(); });
 $("#vsWeek").addEventListener("change",e=>{ S.vsW=e.target.value; renderVS(); });
+$("#rkfChips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.rkF=b.dataset.f; renderRanks(); });
 $("#rkWeek").addEventListener("change",e=>{ S.rkW=e.target.value; renderRanks(); });
 $("#rkBody").addEventListener("click",e=>{ const b=e.target.closest("[data-copy]"); if(!b) return; const w=S.rkW||W; copyOut(b.dataset.copy==="r3"?r3Text(w):rankText(w)); b.textContent="Copied"; setTimeout(()=>{ b.textContent=b.dataset.copy==="r3"?"Copy R3 list":"Copy changes"; },1500); });
 $("#evTypes").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.evType=b.dataset.t; renderEvents(); });
