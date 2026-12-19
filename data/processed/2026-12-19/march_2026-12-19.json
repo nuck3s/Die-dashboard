@@ -1,41 +1,394 @@
 {
-  "type": "march",
-  "date": "2026-12-19",
-  "players": [
-    {"name": "Drako Noctis", "march": "95.98M"},
-    {"name": "Raveneyes", "march": "201.11M"},
-    {"name": "Super Dragon", "march": "196.58M"},
-    {"name": "Julie", "march": "157.95M"},
-    {"name": "CroaporlGironoon", "march": "105.76M"},
-    {"name": "nuckes", "march": "119.04M"},
-    {"name": "Moondance", "march": "93.81M"},
-    {"name": "Alma Ní Morrigan", "march": "101.16M"},
-    {"name": "Kirke", "march": "89.53M"},
-    {"name": "Marik", "march": "109.53M"},
-    {"name": "FrostFang", "march": "66.88M"},
-    {"name": "Tekkno", "march": "143.08M"},
-    {"name": "xyzzy", "march": "146.35M"},
-    {"name": "KAI KIM", "march": "144.49M"},
-    {"name": "Scylla", "march": "142.08M"},
-    {"name": "Ancient One", "march": "107.70M"},
-    {"name": "Dorogoi_obnal", "march": "123.68M"},
-    {"name": "Speedy Gonzales", "march": "110.41M"},
-    {"name": "GL1gs", "march": "114.45M"},
-    {"name": "Gallus", "march": "92.53M"},
-    {"name": "Nikson", "march": "119.78M"},
-    {"name": "★Simba★", "march": "120.45M"},
-    {"name": "Huberus", "march": "97.14M"},
-    {"name": "Sneak", "march": "98.73M"},
-    {"name": "Megan", "march": "88.52M"},
-    {"name": "apoLLo", "march": "90.64M"},
-    {"name": "Axiom", "march": "81.44M"},
-    {"name": "Tequila MFcK", "march": "84.44M"},
-    {"name": "Ponds", "march": "88.77M"},
-    {"name": "Yokai", "march": "89.65M"},
-    {"name": "Türker", "march": "83.28M"},
-    {"name": "Per$iano", "march": "77.00M"},
-    {"name": "Vestnik", "march": "78.84M"},
-    {"name": "no stacy", "march": "84.48M"},
-    {"name": "*LUZ*", "march": "108.68M"}
-  ]
+ "type": "march",
+ "date": "2026-12-19",
+ "players": [
+  {
+   "name": "Drako Noctis",
+   "march": "95.98M"
+  },
+  {
+   "name": "Raveneyes",
+   "march": "201.11M"
+  },
+  {
+   "name": "Super Dragon",
+   "march": "196.58M"
+  },
+  {
+   "name": "Julie",
+   "march": "157.95M"
+  },
+  {
+   "name": "CroaporlGironoon",
+   "march": "105.76M"
+  },
+  {
+   "name": "nuckes",
+   "march": "119.04M"
+  },
+  {
+   "name": "Moondance",
+   "march": "93.81M"
+  },
+  {
+   "name": "Alma Ní Morrigan",
+   "march": "101.16M"
+  },
+  {
+   "name": "Kirke",
+   "march": "89.53M"
+  },
+  {
+   "name": "Marik",
+   "march": "109.53M"
+  },
+  {
+   "name": "FrostFang",
+   "march": "66.88M"
+  },
+  {
+   "name": "Tekkno",
+   "march": "143.08M"
+  },
+  {
+   "name": "xyzzy",
+   "march": "146.35M"
+  },
+  {
+   "name": "KAI KIM",
+   "march": "144.49M"
+  },
+  {
+   "name": "Scylla",
+   "march": "142.08M"
+  },
+  {
+   "name": "Ancient One",
+   "march": "107.70M"
+  },
+  {
+   "name": "Dorogoi_obnal",
+   "march": "123.68M"
+  },
+  {
+   "name": "Speedy Gonzales",
+   "march": "110.41M"
+  },
+  {
+   "name": "GL1gs",
+   "march": "114.45M"
+  },
+  {
+   "name": "Gallus",
+   "march": "92.53M"
+  },
+  {
+   "name": "Тревожный",
+   "march": "83.75M"
+  },
+  {
+   "name": "Frigmo",
+   "march": "76.32M"
+  },
+  {
+   "name": "Nikson",
+   "march": "119.78M"
+  },
+  {
+   "name": "Jey",
+   "march": "79.99M"
+  },
+  {
+   "name": "Djafer",
+   "march": "82.00M"
+  },
+  {
+   "name": "miravika",
+   "march": "81.04M"
+  },
+  {
+   "name": "Sky Drágø",
+   "march": "84.55M"
+  },
+  {
+   "name": "CRACK",
+   "march": "86.34M"
+  },
+  {
+   "name": "Blacky 1971",
+   "march": "85.41M"
+  },
+  {
+   "name": "babbo112",
+   "march": "67.62M"
+  },
+  {
+   "name": "Møñà",
+   "march": "78.22M"
+  },
+  {
+   "name": "DEADP♡♡L",
+   "march": "77.74M"
+  },
+  {
+   "name": "Winter Flower",
+   "march": "78.35M"
+  },
+  {
+   "name": "KeegleBalls",
+   "march": "78.90M"
+  },
+  {
+   "name": "FinFox",
+   "march": "75.41M"
+  },
+  {
+   "name": "stacy",
+   "march": "80.23M"
+  },
+  {
+   "name": "★Simba★",
+   "march": "120.45M"
+  },
+  {
+   "name": "Yokai",
+   "march": "89.65M"
+  },
+  {
+   "name": "Herminin Ysélys",
+   "march": "62.47M"
+  },
+  {
+   "name": "StyleMJ",
+   "march": "76.03M"
+  },
+  {
+   "name": "PhoeniXmas",
+   "march": "56.88M"
+  },
+  {
+   "name": "Ponds",
+   "march": "88.77M"
+  },
+  {
+   "name": "Lunéa",
+   "march": "66.06M"
+  },
+  {
+   "name": "Tequila MFcK",
+   "march": "84.44M"
+  },
+  {
+   "name": "SteRal040",
+   "march": "70.56M"
+  },
+  {
+   "name": "-Little pig-",
+   "march": "73.81M"
+  },
+  {
+   "name": "kiler",
+   "march": "53.02M"
+  },
+  {
+   "name": "Sneak",
+   "march": "98.73M"
+  },
+  {
+   "name": "Huberus",
+   "march": "97.14M"
+  },
+  {
+   "name": "Roni",
+   "march": "60.87M"
+  },
+  {
+   "name": "LiaTheBunny",
+   "march": "92.73M"
+  },
+  {
+   "name": "Türker",
+   "march": "83.28M"
+  },
+  {
+   "name": "VESPERA",
+   "march": "68.24M"
+  },
+  {
+   "name": "Purgatory",
+   "march": "78.02M"
+  },
+  {
+   "name": "meowwq",
+   "march": "67.93M"
+  },
+  {
+   "name": "donbobby",
+   "march": "78.33M"
+  },
+  {
+   "name": "xOxOx",
+   "march": "69.30M"
+  },
+  {
+   "name": "Megan",
+   "march": "88.52M"
+  },
+  {
+   "name": "བེགརྒྱུ",
+   "march": "71.09M"
+  },
+  {
+   "name": "TiTaN",
+   "march": "68.63M"
+  },
+  {
+   "name": "loritz8",
+   "march": "67.61M"
+  },
+  {
+   "name": "Aizek",
+   "march": "62.60M"
+  },
+  {
+   "name": "insane",
+   "march": "67.50M"
+  },
+  {
+   "name": "f. sultân mehmet",
+   "march": "80.56M"
+  },
+  {
+   "name": "BigBossLedy",
+   "march": "46.69M"
+  },
+  {
+   "name": "Bachi",
+   "march": "56.30M"
+  },
+  {
+   "name": "Effe",
+   "march": "67.76M"
+  },
+  {
+   "name": "Bonbona",
+   "march": "64.69M"
+  },
+  {
+   "name": "Vestnik",
+   "march": "78.84M"
+  },
+  {
+   "name": "Kaiser",
+   "march": "63.43M"
+  },
+  {
+   "name": "Per$iano",
+   "march": "77.00M"
+  },
+  {
+   "name": "Ratul",
+   "march": "64.31M"
+  },
+  {
+   "name": "Polik",
+   "march": "67.37M"
+  },
+  {
+   "name": "ShadowWhimp",
+   "march": "58.31M"
+  },
+  {
+   "name": "Micoco",
+   "march": "53.00M"
+  },
+  {
+   "name": "Coni",
+   "march": "54.17M"
+  },
+  {
+   "name": "KaKtUs",
+   "march": "73.10M"
+  },
+  {
+   "name": "$L@YeR",
+   "march": "65.23M"
+  },
+  {
+   "name": "apoLLo",
+   "march": "90.64M"
+  },
+  {
+   "name": "monk",
+   "march": "61.04M"
+  },
+  {
+   "name": "سکندر",
+   "march": "67.48M"
+  },
+  {
+   "name": "Voreto33",
+   "march": "63.54M"
+  },
+  {
+   "name": "Fulla",
+   "march": "71.00M"
+  },
+  {
+   "name": "lordargent",
+   "march": "41.87M"
+  },
+  {
+   "name": "Southern Pearl",
+   "march": "52.13M"
+  },
+  {
+   "name": "Maria!",
+   "march": "55.02M"
+  },
+  {
+   "name": "Axiom",
+   "march": "81.44M"
+  },
+  {
+   "name": "Twoflower",
+   "march": "49.12M"
+  },
+  {
+   "name": "Blacksabat",
+   "march": "46.42M"
+  },
+  {
+   "name": "SEMB",
+   "march": "40.97M"
+  },
+  {
+   "name": "ALJ53",
+   "march": "48.93M"
+  },
+  {
+   "name": "Raging Bull",
+   "march": "54.72M"
+  },
+  {
+   "name": "welshdragon71",
+   "march": "44.21M"
+  },
+  {
+   "name": "skylar",
+   "march": "57.46M"
+  },
+  {
+   "name": "Gabi",
+   "march": "54.26M"
+  },
+  {
+   "name": "no stacy",
+   "march": "84.48M"
+  },
+  {
+   "name": "*LUZ*",
+   "march": "108.68M"
+  }
+ ]
 }
