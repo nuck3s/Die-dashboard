@@ -1,0 +1,16 @@
+{
+  "type": "changes",
+  "renamed": [
+    {"old": "Scylla's trace", "new": "Scylla"},
+    {"old": "future mouse", "new": "Speedy Gonzales"},
+    {"old": "DraconicPhoenix", "new": "PhoeniXmas"},
+    {"old": "Vespera", "new": "VESPERA"}
+  ],
+  "left": ["RaidKitty", "FraGØween"],
+  "joined": [
+    {"name": "miravika", "first_vs_day": "Mon"},
+    {"name": "StyleMJ", "first_vs_day": "Mon"}
+  ],
+  "aliases": [],
+  "rank_update": true
+}

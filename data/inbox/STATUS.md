@@ -1,41 +1,36 @@
 # Inbox status
 
-Last run: **REJECTED, nothing was imported** (2026-12-19 07:43 UTC)
+Last run: **OK** (2026-12-19 07:44 UTC)
 
-Files: march_2026-12-19.json, power_2026-12-19.json, vs_2026-12-14.json
+Files: changes_2026-12-19.json, march_2026-12-19.json, power_2026-12-19.json, vs_2026-12-14.json
 
-- power: unknown name 'PhoeniXmas'
-- power: unknown name 'Speedy Gonzales'
-- power: unknown name 'miravika'
-- power: unknown name 'StyleMJ'
-- power: unknown name 'VESPERA'
-- march: unknown name 'Speedy Gonzales'
-- vs Mon: unknown name 'Speedy Gonzales'
-- vs Mon: unknown name 'miravika'
-- vs Mon: unknown name 'StyleMJ'
-- vs Mon: unknown name 'VESPERA'
-- vs Mon: unknown name 'PhoeniXmas'
-- vs Tue: unknown name 'Speedy Gonzales'
-- vs Tue: unknown name 'PhoeniXmas'
-- vs Tue: unknown name 'VESPERA'
-- vs Tue: unknown name 'miravika'
-- vs Tue: unknown name 'StyleMJ'
-- vs Wed: unknown name 'Speedy Gonzales'
-- vs Wed: unknown name 'PhoeniXmas'
-- vs Wed: unknown name 'StyleMJ'
-- vs Wed: unknown name 'miravika'
-- vs Wed: unknown name 'VESPERA'
-- vs Thu: unknown name 'Speedy Gonzales'
-- vs Thu: unknown name 'VESPERA'
-- vs Thu: unknown name 'StyleMJ'
-- vs Thu: unknown name 'PhoeniXmas'
-- vs Thu: unknown name 'miravika'
-- vs Fri: unknown name 'Speedy Gonzales'
-- vs Fri: unknown name 'miravika'
-- vs Fri: unknown name 'StyleMJ'
-- vs Fri: unknown name 'VESPERA'
-- vs Fri: unknown name 'PhoeniXmas'
-- in the dashboard but not in the members list (left? renamed?): DraconicPhoenix, FraGØween, RaidKitty, Scylla's trace, Vespera, future mouse
-- Unknown or missing names: if it is a new player, a departure, a new name or another spelling, add a `changes` file (DATA_FORMAT.md, section 5) after checking with the coordinator.
-
-Fix the files above (format: DATA_FORMAT.md at the root of the repo) and commit them again; the runner retries on its next run.
+- rank changes: 27 (1 down, 26 up)
+  Türker: R3 -> R2
+  -Little pig-: R2 -> R3
+  Bachi: R2 -> R3
+  BigBossLedy: R2 -> R3
+  Blacky 1971: R2 -> R3
+  Effe: R2 -> R3
+  FinFox: R2 -> R3
+  Frigmo: R2 -> R3
+  Fulla: R2 -> R3
+  Huberus: R2 -> R3
+  Nikson: R2 -> R3
+  Per$iano: R2 -> R3
+  Ratul: R2 -> R3
+  Roni: R2 -> R3
+  ShadowWhimp: R2 -> R3
+  Sneak: R2 -> R3
+  Southern Pearl: R2 -> R3
+  Speedy Gonzales: R2 -> R3
+  Tequila MFcK: R2 -> R3
+  TiTaN: R2 -> R3
+  VESPERA: R2 -> R3
+  apoLLo: R2 -> R3
+  kiler: R2 -> R3
+  meowwq: R2 -> R3
+  stacy: R2 -> R3
+  xOxOx: R2 -> R3
+  ★Simba★: R2 -> R3
+- power rows 98, march rows 35, VS days ['Fri', 'Mon', 'Thu', 'Tue', 'Wed'], events 0, renames 4, left 2, joined 2
+- archived in data/processed/2026-12-19/
