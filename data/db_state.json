@@ -123,14 +123,14 @@
   "v": null
  },
  "snaps/2026-12-19_htp": {
-  "h": "5c35d2fa3d260062",
+  "h": "c6a19c2c89d99295",
   "kh": {
    "d": "9ad7b8ccdcb45adc",
    "i": "6f4b6612125fb3a0",
    "k": "de56d06fbbdcce5a",
-   "rows": "52667f29963ca940"
+   "rows": "9e3b57a49ee25c82"
   },
-  "v": 1
+  "v": 2
  },
  "snaps/2026-12-19_power": {
   "h": "f299911fe19f4a11",
@@ -143,7 +143,7 @@
   "v": 1
  },
  "state/current": {
-  "h": "16e15ce323ecd5a0",
+  "h": "dc531d3ef6845b62",
   "kh": {
    "BASE_IGNORED": "9823650e9e1cf749",
    "BASE_RANKLOG": "92b83d51bc4c9d78",
@@ -151,9 +151,9 @@
    "VS_ADJ": "d54c4f23f61c2ebc",
    "asOf": "9ad7b8ccdcb45adc",
    "counts": "6914c8ed610b5c7f",
-   "hash": "fb436b13b8051c11"
+   "hash": "7462cc0454769b87"
   },
-  "v": 5
+  "v": 6
  },
  "vs/2026-10-05": {
   "h": "c4c1e095037b4a45",
