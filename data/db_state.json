@@ -122,18 +122,38 @@
   "h": "ae752958e8a99f6e",
   "v": null
  },
+ "snaps/2026-12-19_htp": {
+  "h": "5c35d2fa3d260062",
+  "kh": {
+   "d": "9ad7b8ccdcb45adc",
+   "i": "6f4b6612125fb3a0",
+   "k": "de56d06fbbdcce5a",
+   "rows": "52667f29963ca940"
+  },
+  "v": 1
+ },
+ "snaps/2026-12-19_power": {
+  "h": "f299911fe19f4a11",
+  "kh": {
+   "d": "9ad7b8ccdcb45adc",
+   "i": "f5ca38f748a1d6ea",
+   "k": "ae29a11a4a7ef2ae",
+   "rows": "36228baf47282a5a"
+  },
+  "v": 1
+ },
  "state/current": {
-  "h": "bc63f7aa0557649f",
+  "h": "16e15ce323ecd5a0",
   "kh": {
    "BASE_IGNORED": "9823650e9e1cf749",
-   "BASE_RANKLOG": "643db3c1105f32cd",
-   "RAW": "4aacf3daa9c45e6f",
+   "BASE_RANKLOG": "92b83d51bc4c9d78",
+   "RAW": "29a5ccd9d12600bb",
    "VS_ADJ": "d54c4f23f61c2ebc",
-   "asOf": "6ce6ce287fa7a3e9",
-   "counts": "cb48f02fff881728",
-   "hash": "269ecceeaeec26d2"
+   "asOf": "9ad7b8ccdcb45adc",
+   "counts": "6914c8ed610b5c7f",
+   "hash": "fb436b13b8051c11"
   },
-  "v": 4
+  "v": 5
  },
  "vs/2026-10-05": {
   "h": "c4c1e095037b4a45",
@@ -170,5 +190,13 @@
  "vs/2026-12-07": {
   "h": "71264756d5c4d684",
   "v": null
+ },
+ "vs/2026-12-14": {
+  "h": "c322bff6f9df66c9",
+  "kh": {
+   "days": "b4fb098f521bb4d5",
+   "week": "61b61093cc9cf040"
+  },
+  "v": 1
  }
 }
