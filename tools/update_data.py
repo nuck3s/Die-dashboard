@@ -214,8 +214,8 @@ if U.get("rank_update") and vs:
         for n, p, g in members:
             if n in IGNORED: continue
             old = [o for o, nn in renames if nn == n]; key = old[0] if old else n
-            pr = g if (n in joined or key not in last_rank) else prevrank(key)
-            if g >= 4:
+            pr = g if (power or n in joined or key not in last_rank) else prevrank(key)   # the members screen is the truth for the current in-game rank
+            if g >= 4 or g <= 1:
                 FIN[n] = g
             else:
                 ds = DAYS[DAYS.index(joined[n]):] if n in joined else DAYS
