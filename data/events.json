@@ -1030,5 +1030,329 @@
     472105588
    ]
   ]
+ },
+ {
+  "id": "gp-2026-12-20",
+  "type": "Ghoulion Pursuit",
+  "date": "2026-12-20",
+  "label": "Ghoulion Pursuit (Lv.1 Deviant Swiper)",
+  "result": "Completed, 85 rallies, 159.43 B total damage, MVP Raveneyes",
+  "unit": "Damage",
+  "rows": [
+   [
+    "Raveneyes",
+    29047227743
+   ],
+   [
+    "KAI KIM",
+    22294808717
+   ],
+   [
+    "Julie",
+    14804805330
+   ],
+   [
+    "santa mouse",
+    13566020878
+   ],
+   [
+    "Winter Flower",
+    7859771272
+   ],
+   [
+    "Hamsdeer",
+    7770220106
+   ],
+   [
+    "VESPERA",
+    6958208260
+   ],
+   [
+    "Nikson",
+    6875168982
+   ],
+   [
+    "FrostFang",
+    5865075668
+   ],
+   [
+    "StyleMJ",
+    5667727900
+   ],
+   [
+    "Vestnik",
+    4987659124
+   ],
+   [
+    "Ancient One",
+    3955283766
+   ],
+   [
+    "Tequila MFcK",
+    3564682948
+   ],
+   [
+    "Gallus",
+    2380314368
+   ],
+   [
+    "Twoflower",
+    1977379936
+   ],
+   [
+    "miravika",
+    1771216784
+   ],
+   [
+    "-Little pig-",
+    1667474772
+   ],
+   [
+    "Effe",
+    1648076376
+   ],
+   [
+    "Jey",
+    1485683984
+   ],
+   [
+    "Møñà",
+    1444817976
+   ],
+   [
+    "Drako Noctis",
+    1379905185
+   ],
+   [
+    "Per$iano",
+    1264912780
+   ],
+   [
+    "FinFox",
+    1242179988
+   ],
+   [
+    "Bonbona",
+    1157643776
+   ],
+   [
+    "skylar",
+    1116190772
+   ],
+   [
+    "apoLLo",
+    1108345580
+   ],
+   [
+    "DEADP♥♥L",
+    1050073580
+   ],
+   [
+    "xyzzy",
+    999999999
+   ],
+   [
+    "xOxOx",
+    945420780
+   ],
+   [
+    "GL1gs",
+    792431398
+   ],
+   [
+    "f. sultân mehmet",
+    729988392
+   ],
+   [
+    "lordargent",
+    699581376
+   ],
+   [
+    "$L@YeR",
+    688178584
+   ],
+   [
+    "*LUZ*",
+    667751797
+   ]
+  ]
+ },
+ {
+  "id": "rr-2026-12-20",
+  "type": "Reservoir Raid",
+  "date": "2026-12-20",
+  "label": "Reservoir Raid vs [DMT]Dream Team",
+  "result": "Victory, 842,691 to 742,025",
+  "unit": "Solo points",
+  "rows": [
+   [
+    "Super Dragon",
+    2059305
+   ],
+   [
+    "Nikson",
+    1742968
+   ],
+   [
+    "Tekkno",
+    1696681
+   ],
+   [
+    "Julie",
+    1671629
+   ],
+   [
+    "Raveneyes",
+    1656105
+   ],
+   [
+    "GL1gs",
+    1256406
+   ],
+   [
+    "Marik",
+    1221690
+   ],
+   [
+    "SantaFrog",
+    1006145
+   ],
+   [
+    "Alma Nutcracker",
+    916336
+   ],
+   [
+    "*LUZ*",
+    848508
+   ],
+   [
+    "Scylla",
+    841609
+   ],
+   [
+    "★Simba★",
+    750949
+   ],
+   [
+    "Winter Flower",
+    674457
+   ],
+   [
+    "apoLLo",
+    608684
+   ],
+   [
+    "❄CrystalMoon❄",
+    528258
+   ],
+   [
+    "KaKtUs",
+    509542
+   ],
+   [
+    "Gallus",
+    498137
+   ],
+   [
+    "santa mouse",
+    442867
+   ],
+   [
+    "Drako Noctis",
+    399167
+   ],
+   [
+    "FinFox",
+    371930
+   ],
+   [
+    "Dorogoi_obnal",
+    328836
+   ],
+   [
+    "f. sultân mehmet",
+    323352
+   ],
+   [
+    "PhoeniXmas",
+    277597
+   ],
+   [
+    "Per$iano",
+    271865
+   ],
+   [
+    "Aizek",
+    205320
+   ],
+   [
+    "Jey",
+    189212
+   ],
+   [
+    "Hamsdeer",
+    186639
+   ],
+   [
+    "Møñà",
+    126516
+   ],
+   [
+    "TiTaN",
+    44886
+   ],
+   [
+    "Megan",
+    0
+   ],
+   [
+    "SteRal040",
+    0
+   ],
+   [
+    "xyzzy",
+    0
+   ],
+   [
+    "Axiom",
+    0
+   ],
+   [
+    "Sneak",
+    0
+   ]
+  ],
+  "expected": [
+   "Super Dragon",
+   "Nikson",
+   "Tekkno",
+   "Julie",
+   "Raveneyes",
+   "GL1gs",
+   "Marik",
+   "SantaFrog",
+   "Alma Nutcracker",
+   "*LUZ*",
+   "Scylla",
+   "★Simba★",
+   "Winter Flower",
+   "apoLLo",
+   "❄CrystalMoon❄",
+   "Gallus",
+   "santa mouse",
+   "Drako Noctis",
+   "FinFox",
+   "Dorogoi_obnal",
+   "PhoeniXmas",
+   "Per$iano",
+   "Jey",
+   "Hamsdeer",
+   "Møñà",
+   "Megan",
+   "SteRal040",
+   "xyzzy",
+   "Axiom",
+   "Sneak"
+  ]
  }
 ]
