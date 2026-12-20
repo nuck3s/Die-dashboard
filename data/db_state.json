@@ -24,6 +24,19 @@
   },
   "v": 1
  },
+ "events/gp-2026-12-20": {
+  "h": "0c399442dfbb6ec6",
+  "kh": {
+   "date": "f7d77b3cc9f2ba4c",
+   "id": "720269673b0b93a2",
+   "label": "6c6c48d7f692bc69",
+   "result": "6a7d11d1fd4b9648",
+   "rows": "3f42364a67efbfcd",
+   "type": "8d81aecd90c1f4d7",
+   "unit": "4d1de1f709cd7ff8"
+  },
+  "v": 1
+ },
  "events/rr-2026-12-06": {
   "h": "8d0140c8c6e7f7d2",
   "v": null
@@ -41,6 +54,20 @@
    "unit": "b0f1a94ac99497f0"
   },
   "v": 2
+ },
+ "events/rr-2026-12-20": {
+  "h": "ed4e5bad23f2beda",
+  "kh": {
+   "date": "f7d77b3cc9f2ba4c",
+   "expected": "e8fbd719e6fae1cc",
+   "id": "c939e9cd14b83bef",
+   "label": "f023ae9a7359862e",
+   "result": "b7fbb3c81d5f6b79",
+   "rows": "db18b92ee48846ec",
+   "type": "fc4faa954e4fa7cb",
+   "unit": "b0f1a94ac99497f0"
+  },
+  "v": 1
  },
  "snaps/2026-10-11_htp": {
   "h": "c0dc62834bcde79b",
@@ -143,17 +170,17 @@
   "v": 1
  },
  "state/current": {
-  "h": "6de3baa16ca139ec",
+  "h": "c67560fabdd8ccec",
   "kh": {
    "BASE_IGNORED": "9823650e9e1cf749",
    "BASE_RANKLOG": "643db3c1105f32cd",
-   "RAW": "9f3c6c81b9f0e8ad",
+   "RAW": "1b8d9475983d3445",
    "VS_ADJ": "d54c4f23f61c2ebc",
-   "asOf": "9ad7b8ccdcb45adc",
-   "counts": "6914c8ed610b5c7f",
-   "hash": "55f8ec6abf6faff7"
+   "asOf": "f7d77b3cc9f2ba4c",
+   "counts": "9e5721f9310ef1a0",
+   "hash": "e0cbfcaddaa60561"
   },
-  "v": 8
+  "v": 9
  },
  "vs/2026-10-05": {
   "h": "c4c1e095037b4a45",
