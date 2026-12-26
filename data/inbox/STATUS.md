@@ -1,8 +1,56 @@
 # Inbox status
 
-Last run: **OK** (2026-12-23 22:09 UTC)
+Last run: **REJECTED, nothing was imported** (2026-12-26 21:58 UTC)
 
-Files: event_gp-2026-12-23.json
+Files: march_2026-12-26.json, power_2026-12-26.json, vs_2026-12-21.json
 
-- power rows 0, march rows 0, VS days [], events 1, renames 0, left 0, joined 0
-- archived in data/processed/2026-12-23/
+- power: unknown name 'Simba'
+- power: unknown name 'Eliza'
+- power: unknown name 'Я твой DeadМороз'
+- power: unknown name 'Яша с Уралмаша'
+- power: unknown name 'BlackFriday'
+- power: unknown name 'NnN'
+- power: unknown name 'Yurei'
+- march: unknown name 'Simba'
+- march: unknown name 'Я твой DeadМороз'
+- march: unknown name 'Яша с Уралмаша'
+- march: unknown name 'Eliza'
+- march: unknown name 'BlackFriday'
+- march: unknown name 'NnN'
+- march: unknown name 'Yurei'
+- vs Mon: unknown name 'Simba'
+- vs Mon: unknown name 'NnN'
+- vs Mon: unknown name 'Яша с Уралмаша'
+- vs Mon: unknown name 'BlackFriday'
+- vs Mon: unknown name 'Eliza'
+- vs Tue: unknown name 'Simba'
+- vs Tue: unknown name 'Яша с Уралмаша'
+- vs Tue: unknown name 'Eliza'
+- vs Tue: unknown name 'Yurei'
+- vs Tue: unknown name 'NnN'
+- vs Tue: unknown name 'BlackFriday'
+- vs Wed: unknown name 'NnN'
+- vs Wed: unknown name 'Yurei'
+- vs Wed: unknown name 'Simba'
+- vs Wed: unknown name 'Eliza'
+- vs Wed: unknown name 'BlackFriday'
+- vs Wed: unknown name 'Яша с Уралмаша'
+- vs Wed: unknown name 'Я твой DeadМороз'
+- vs Thu: unknown name 'Simba'
+- vs Thu: unknown name 'Яша с Уралмаша'
+- vs Thu: unknown name 'Я твой DeadМороз'
+- vs Thu: unknown name 'Eliza'
+- vs Thu: unknown name 'NnN'
+- vs Thu: unknown name 'Yurei'
+- vs Thu: unknown name 'BlackFriday'
+- vs Fri: unknown name 'Я твой DeadМороз'
+- vs Fri: unknown name 'Simba'
+- vs Fri: unknown name 'NnN'
+- vs Fri: unknown name 'Yurei'
+- vs Fri: unknown name 'Eliza'
+- vs Fri: unknown name 'BlackFriday'
+- vs Fri: unknown name 'Яша с Уралмаша'
+- in the dashboard but not in the members list (left? renamed?): Hello_ITTY_win, Maria!, Тревожный, ★Simba★
+- Unknown or missing names: if it is a new player, a departure, a new name or another spelling, add a `changes` file (DATA_FORMAT.md, section 5) after checking with the coordinator.
+
+Fix the files above (format: DATA_FORMAT.md at the root of the repo) and commit them again; the runner retries on its next run.
