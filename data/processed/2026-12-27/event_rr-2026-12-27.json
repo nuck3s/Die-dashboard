@@ -1,0 +1,169 @@
+{
+ "type": "event",
+ "id": "rr-2026-12-27",
+ "event": "Reservoir Raid",
+ "date": "2026-12-27",
+ "label": "Reservoir Raid vs [Arb]",
+ "result": "Defeat, 493,450 to 635,721",
+ "unit": "Solo points",
+ "players": [
+  {
+   "name": "Raveneyes",
+   "value": 2616688,
+   "planned": true
+  },
+  {
+   "name": "xyzzy",
+   "value": 1453554,
+   "planned": true
+  },
+  {
+   "name": "Super Dragon",
+   "value": 1295411,
+   "planned": true
+  },
+  {
+   "name": "Scylla",
+   "value": 1252781,
+   "planned": true
+  },
+  {
+   "name": "Tekkno",
+   "value": 1048548,
+   "planned": true
+  },
+  {
+   "name": "Simba",
+   "value": 812089,
+   "planned": true
+  },
+  {
+   "name": "santa mouse",
+   "value": 711636,
+   "planned": true
+  },
+  {
+   "name": "Alma Nutcracker",
+   "value": 530664,
+   "planned": true
+  },
+  {
+   "name": "Hamsdeer",
+   "value": 489258,
+   "planned": true
+  },
+  {
+   "name": "Gallus",
+   "value": 423563,
+   "planned": true
+  },
+  {
+   "name": "Aizek",
+   "value": 394328
+  },
+  {
+   "name": "Nikson",
+   "value": 372241,
+   "planned": true
+  },
+  {
+   "name": "Dorogoi_obnal",
+   "value": 369858,
+   "planned": true
+  },
+  {
+   "name": "apoLLo",
+   "value": 338587,
+   "planned": true
+  },
+  {
+   "name": "Purgatory",
+   "value": 251034,
+   "planned": true
+  },
+  {
+   "name": "Drako Noctis",
+   "value": 244495,
+   "planned": true
+  },
+  {
+   "name": "BlackFriday",
+   "value": 225956,
+   "planned": true
+  },
+  {
+   "name": "Megan",
+   "value": 201095,
+   "planned": true
+  },
+  {
+   "name": "KaKtUs",
+   "value": 181212,
+   "planned": true
+  },
+  {
+   "name": "Axiom",
+   "value": 166183,
+   "planned": true
+  },
+  {
+   "name": "Winter Flower",
+   "value": 158465,
+   "planned": true
+  },
+  {
+   "name": "FinFox",
+   "value": 118584,
+   "planned": true
+  },
+  {
+   "name": "Per$iano",
+   "value": 118435,
+   "planned": true
+  },
+  {
+   "name": "PhoeniXmas",
+   "value": 113389,
+   "planned": true
+  },
+  {
+   "name": "TiTaN",
+   "value": 103511,
+   "planned": true
+  },
+  {
+   "name": "Effe",
+   "value": 80610
+  },
+  {
+   "name": "Møñà",
+   "value": 75293,
+   "planned": true
+  },
+  {
+   "name": "Jey",
+   "value": 69205,
+   "planned": true
+  },
+  {
+   "name": "SantaFrog",
+   "value": 56345,
+   "planned": true
+  },
+  {
+   "name": "Yokai",
+   "value": 0,
+   "planned": true
+  },
+  {
+   "name": "GL1gs",
+   "value": 0,
+   "planned": true
+  },
+  {
+   "name": "StyleMJ",
+   "value": 0,
+   "planned": true
+  }
+ ]
+}

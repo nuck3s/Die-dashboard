@@ -1,0 +1,175 @@
+{
+ "rank_update": true,
+ "events": [
+  {
+   "id": "rr-2026-12-27",
+   "type": "Reservoir Raid",
+   "date": "2026-12-27",
+   "label": "Reservoir Raid vs [Arb]",
+   "result": "Defeat, 493,450 to 635,721",
+   "unit": "Solo points",
+   "rows": [
+    [
+     "Raveneyes",
+     2616688
+    ],
+    [
+     "xyzzy",
+     1453554
+    ],
+    [
+     "Super Dragon",
+     1295411
+    ],
+    [
+     "Scylla",
+     1252781
+    ],
+    [
+     "Tekkno",
+     1048548
+    ],
+    [
+     "Simba",
+     812089
+    ],
+    [
+     "santa mouse",
+     711636
+    ],
+    [
+     "Alma Nutcracker",
+     530664
+    ],
+    [
+     "Hamsdeer",
+     489258
+    ],
+    [
+     "Gallus",
+     423563
+    ],
+    [
+     "Aizek",
+     394328
+    ],
+    [
+     "Nikson",
+     372241
+    ],
+    [
+     "Dorogoi_obnal",
+     369858
+    ],
+    [
+     "apoLLo",
+     338587
+    ],
+    [
+     "Purgatory",
+     251034
+    ],
+    [
+     "Drako Noctis",
+     244495
+    ],
+    [
+     "BlackFriday",
+     225956
+    ],
+    [
+     "Megan",
+     201095
+    ],
+    [
+     "KaKtUs",
+     181212
+    ],
+    [
+     "Axiom",
+     166183
+    ],
+    [
+     "Winter Flower",
+     158465
+    ],
+    [
+     "FinFox",
+     118584
+    ],
+    [
+     "Per$iano",
+     118435
+    ],
+    [
+     "PhoeniXmas",
+     113389
+    ],
+    [
+     "TiTaN",
+     103511
+    ],
+    [
+     "Effe",
+     80610
+    ],
+    [
+     "Møñà",
+     75293
+    ],
+    [
+     "Jey",
+     69205
+    ],
+    [
+     "SantaFrog",
+     56345
+    ],
+    [
+     "Yokai",
+     0
+    ],
+    [
+     "GL1gs",
+     0
+    ],
+    [
+     "StyleMJ",
+     0
+    ]
+   ],
+   "expected": [
+    "Raveneyes",
+    "xyzzy",
+    "Super Dragon",
+    "Scylla",
+    "Tekkno",
+    "Simba",
+    "santa mouse",
+    "Alma Nutcracker",
+    "Hamsdeer",
+    "Gallus",
+    "Nikson",
+    "Dorogoi_obnal",
+    "apoLLo",
+    "Purgatory",
+    "Drako Noctis",
+    "BlackFriday",
+    "Megan",
+    "KaKtUs",
+    "Axiom",
+    "Winter Flower",
+    "FinFox",
+    "Per$iano",
+    "PhoeniXmas",
+    "TiTaN",
+    "Møñà",
+    "Jey",
+    "SantaFrog",
+    "Yokai",
+    "GL1gs",
+    "StyleMJ"
+   ]
+  }
+ ]
+}
