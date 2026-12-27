@@ -95,6 +95,20 @@
   },
   "v": 1
  },
+ "events/rr-2026-12-27": {
+  "h": "d6558d22b4ad4581",
+  "kh": {
+   "date": "0718554c3fb28f70",
+   "expected": "2fef54829c5794d3",
+   "id": "bedccd4c0785b11a",
+   "label": "b46a8c29b1f5bbda",
+   "result": "e20d77286413ce50",
+   "rows": "80f1bf5daafc4cd1",
+   "type": "fc4faa954e4fa7cb",
+   "unit": "b0f1a94ac99497f0"
+  },
+  "v": 1
+ },
  "snaps/2026-10-11_htp": {
   "h": "c0dc62834bcde79b",
   "v": null
@@ -216,17 +230,17 @@
   "v": 1
  },
  "state/current": {
-  "h": "cf9f08086ebb89b5",
+  "h": "cee4d7cf4a6fb99e",
   "kh": {
    "BASE_IGNORED": "9823650e9e1cf749",
    "BASE_RANKLOG": "05935557b01fb618",
    "RAW": "07e166080d80b0f9",
    "VS_ADJ": "d54c4f23f61c2ebc",
-   "asOf": "2b35316104d6d369",
-   "counts": "5fec7ba9b8bb4887",
-   "hash": "82694560ae14e5e2"
+   "asOf": "0718554c3fb28f70",
+   "counts": "40b769c78d4672f7",
+   "hash": "a60adb448c35ed44"
   },
-  "v": 12
+  "v": 13
  },
  "vs/2026-10-05": {
   "h": "c4c1e095037b4a45",
