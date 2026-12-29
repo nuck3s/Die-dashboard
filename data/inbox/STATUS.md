@@ -1,8 +1,8 @@
 # Inbox status
 
-Last run: **OK** (2026-12-27 20:47 UTC)
+Last run: **OK** (2026-12-29 10:21 UTC)
 
-Files: event_rr-2026-12-27.json
+Files: changes_2026-12-29.json
 
-- power rows 0, march rows 0, VS days [], events 1, renames 0, left 0, joined 0
-- archived in data/processed/2026-12-27/
+- power rows 0, march rows 0, VS days [], events 0, renames 1, left 0, joined 0
+- archived in data/processed/-2/
