@@ -230,17 +230,17 @@
   "v": 1
  },
  "state/current": {
-  "h": "cee4d7cf4a6fb99e",
+  "h": "45f67aa29dbfaee2",
   "kh": {
    "BASE_IGNORED": "9823650e9e1cf749",
    "BASE_RANKLOG": "05935557b01fb618",
-   "RAW": "07e166080d80b0f9",
+   "RAW": "19dcfc92e71de6b3",
    "VS_ADJ": "d54c4f23f61c2ebc",
    "asOf": "0718554c3fb28f70",
    "counts": "40b769c78d4672f7",
-   "hash": "a60adb448c35ed44"
+   "hash": "bbc26442b3636c35"
   },
-  "v": 13
+  "v": 14
  },
  "vs/2026-10-05": {
   "h": "c4c1e095037b4a45",
