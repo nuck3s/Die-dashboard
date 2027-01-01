@@ -1,0 +1,482 @@
+{
+ "type": "power",
+ "date": "2027-01-01",
+ "member_count": 95,
+ "members": [
+  {
+   "name": "Drako Noctis",
+   "power": 256.46,
+   "rank": "R5"
+  },
+  {
+   "name": "nuckes",
+   "power": 276.92,
+   "rank": "R4"
+  },
+  {
+   "name": "Raveneyes",
+   "power": 523.74,
+   "rank": "R4"
+  },
+  {
+   "name": "Super Dragon",
+   "power": 467.12,
+   "rank": "R4"
+  },
+  {
+   "name": "Julie",
+   "power": 392.9,
+   "rank": "R4"
+  },
+  {
+   "name": "SantaFrog",
+   "power": 339.85,
+   "rank": "R4"
+  },
+  {
+   "name": "Simba",
+   "power": 327.65,
+   "rank": "R4"
+  },
+  {
+   "name": "Alma Nutcracker",
+   "power": 246.46,
+   "rank": "R4"
+  },
+  {
+   "name": "FrostFang",
+   "power": 218.98,
+   "rank": "R4"
+  },
+  {
+   "name": "Nikson",
+   "power": 302.12,
+   "rank": "R3"
+  },
+  {
+   "name": "Roni",
+   "power": 274.86,
+   "rank": "R3"
+  },
+  {
+   "name": "Vestnik",
+   "power": 258.34,
+   "rank": "R3"
+  },
+  {
+   "name": "TiTaN",
+   "power": 257.71,
+   "rank": "R3"
+  },
+  {
+   "name": "Ponds",
+   "power": 251.99,
+   "rank": "R3"
+  },
+  {
+   "name": "Micoco",
+   "power": 226.88,
+   "rank": "R3"
+  },
+  {
+   "name": "$L@YeR",
+   "power": 219.73,
+   "rank": "R3"
+  },
+  {
+   "name": "DEADP♥♥L",
+   "power": 217.08,
+   "rank": "R3"
+  },
+  {
+   "name": "Fulla",
+   "power": 215.04,
+   "rank": "R3"
+  },
+  {
+   "name": "Tekkno",
+   "power": 430.36,
+   "rank": "R3"
+  },
+  {
+   "name": "KAI KIM",
+   "power": 428.73,
+   "rank": "R3"
+  },
+  {
+   "name": "xyzzy",
+   "power": 400.48,
+   "rank": "R3"
+  },
+  {
+   "name": "Dorogoi_obnal",
+   "power": 374.84,
+   "rank": "R3"
+  },
+  {
+   "name": "Scylla",
+   "power": 349.66,
+   "rank": "R3"
+  },
+  {
+   "name": "Gallus",
+   "power": 338.4,
+   "rank": "R3"
+  },
+  {
+   "name": "Я твой DeadМороз",
+   "power": 336.25,
+   "rank": "R3"
+  },
+  {
+   "name": "Yoon Kim",
+   "power": 327.89,
+   "rank": "R3"
+  },
+  {
+   "name": "Frigmo",
+   "power": 324.06,
+   "rank": "R3"
+  },
+  {
+   "name": "Jey",
+   "power": 315.59,
+   "rank": "R3"
+  },
+  {
+   "name": "santa mouse",
+   "power": 315.15,
+   "rank": "R3"
+  },
+  {
+   "name": "Blacky 1971",
+   "power": 313.73,
+   "rank": "R3"
+  },
+  {
+   "name": "Мали",
+   "power": 309.61,
+   "rank": "R3"
+  },
+  {
+   "name": "babbo112",
+   "power": 298.97,
+   "rank": "R3"
+  },
+  {
+   "name": "Møñà",
+   "power": 293.95,
+   "rank": "R3"
+  },
+  {
+   "name": "FinFox",
+   "power": 292.15,
+   "rank": "R3"
+  },
+  {
+   "name": "Per$iano",
+   "power": 290.69,
+   "rank": "R3"
+  },
+  {
+   "name": "StyleMJ",
+   "power": 289.37,
+   "rank": "R3"
+  },
+  {
+   "name": "KeegleBalls",
+   "power": 288.67,
+   "rank": "R3"
+  },
+  {
+   "name": "Djafer",
+   "power": 287.23,
+   "rank": "R3"
+  },
+  {
+   "name": "Phoenixx",
+   "power": 284.8,
+   "rank": "R3"
+  },
+  {
+   "name": "kiler",
+   "power": 277.33,
+   "rank": "R3"
+  },
+  {
+   "name": "Hamsdeer",
+   "power": 276.28,
+   "rank": "R3"
+  },
+  {
+   "name": "xOxOx",
+   "power": 275.78,
+   "rank": "R3"
+  },
+  {
+   "name": "Türker",
+   "power": 271.75,
+   "rank": "R3"
+  },
+  {
+   "name": "Winter Flower",
+   "power": 271.69,
+   "rank": "R3"
+  },
+  {
+   "name": "donbobby",
+   "power": 271.05,
+   "rank": "R3"
+  },
+  {
+   "name": "Herminin Ysélys",
+   "power": 270.88,
+   "rank": "R3"
+  },
+  {
+   "name": "Effe",
+   "power": 269.75,
+   "rank": "R3"
+  },
+  {
+   "name": "meowwq",
+   "power": 266.4,
+   "rank": "R3"
+  },
+  {
+   "name": "Purgatory",
+   "power": 265.71,
+   "rank": "R3"
+  },
+  {
+   "name": "SteRal040",
+   "power": 263.83,
+   "rank": "R3"
+  },
+  {
+   "name": "བེགརྒྱུ",
+   "power": 263.02,
+   "rank": "R3"
+  },
+  {
+   "name": "miravika",
+   "power": 262.06,
+   "rank": "R3"
+  },
+  {
+   "name": "BigBossLedy",
+   "power": 260.85,
+   "rank": "R3"
+  },
+  {
+   "name": "-Little pig-",
+   "power": 259.74,
+   "rank": "R3"
+  },
+  {
+   "name": "VESPERA",
+   "power": 257.66,
+   "rank": "R3"
+  },
+  {
+   "name": "Aizek",
+   "power": 253.84,
+   "rank": "R3"
+  },
+  {
+   "name": "apoLLo",
+   "power": 252.67,
+   "rank": "R3"
+  },
+  {
+   "name": "Megan",
+   "power": 251.65,
+   "rank": "R3"
+  },
+  {
+   "name": "Bachi",
+   "power": 251.08,
+   "rank": "R3"
+  },
+  {
+   "name": "insane",
+   "power": 248.76,
+   "rank": "R3"
+  },
+  {
+   "name": "Ratul",
+   "power": 247.78,
+   "rank": "R3"
+  },
+  {
+   "name": "Bonbona",
+   "power": 244.07,
+   "rank": "R3"
+  },
+  {
+   "name": "ShadowWhimp",
+   "power": 235.14,
+   "rank": "R3"
+  },
+  {
+   "name": "Polik",
+   "power": 234.89,
+   "rank": "R3"
+  },
+  {
+   "name": "lordargent",
+   "power": 234.13,
+   "rank": "R3"
+  },
+  {
+   "name": "monk",
+   "power": 232.85,
+   "rank": "R3"
+  },
+  {
+   "name": "stacy",
+   "power": 231.73,
+   "rank": "R3"
+  },
+  {
+   "name": "KaKtUs",
+   "power": 231.5,
+   "rank": "R3"
+  },
+  {
+   "name": "Voreto33",
+   "power": 230.67,
+   "rank": "R3"
+  },
+  {
+   "name": "Coni",
+   "power": 228.0,
+   "rank": "R3"
+  },
+  {
+   "name": "BlackSanta",
+   "power": 227.91,
+   "rank": "R3"
+  },
+  {
+   "name": "Southern Pearl",
+   "power": 222.36,
+   "rank": "R3"
+  },
+  {
+   "name": "سکندر",
+   "power": 218.4,
+   "rank": "R3"
+  },
+  {
+   "name": "Tequila MFcK",
+   "power": 211.28,
+   "rank": "R3"
+  },
+  {
+   "name": "Eliza",
+   "power": 201.93,
+   "rank": "R3"
+  },
+  {
+   "name": "Axiom",
+   "power": 195.56,
+   "rank": "R3"
+  },
+  {
+   "name": "SEMB",
+   "power": 188.77,
+   "rank": "R3"
+  },
+  {
+   "name": "Twoflower",
+   "power": 186.39,
+   "rank": "R3"
+  },
+  {
+   "name": "Gabi",
+   "power": 180.6,
+   "rank": "R3"
+  },
+  {
+   "name": "welshdragon71",
+   "power": 171.44,
+   "rank": "R3"
+  },
+  {
+   "name": "Ancient One",
+   "power": 383.46,
+   "rank": "R2"
+  },
+  {
+   "name": "*LUZ*",
+   "power": 320.84,
+   "rank": "R2"
+  },
+  {
+   "name": "Sky Drágø",
+   "power": 291.64,
+   "rank": "R2"
+  },
+  {
+   "name": "Lunéa",
+   "power": 275.13,
+   "rank": "R2"
+  },
+  {
+   "name": "Sneak",
+   "power": 274.82,
+   "rank": "R2"
+  },
+  {
+   "name": "loritz8",
+   "power": 256.44,
+   "rank": "R2"
+  },
+  {
+   "name": "f. sultân mehmet",
+   "power": 247.65,
+   "rank": "R2"
+  },
+  {
+   "name": "Blacksabat",
+   "power": 189.02,
+   "rank": "R2"
+  },
+  {
+   "name": "ALJ53",
+   "power": 183.73,
+   "rank": "R2"
+  },
+  {
+   "name": "Raging Bull",
+   "power": 167.17,
+   "rank": "R2"
+  },
+  {
+   "name": "DrakoX",
+   "power": 247.88,
+   "rank": "R1"
+  },
+  {
+   "name": "CRACK",
+   "power": 288.07,
+   "rank": "R1"
+  },
+  {
+   "name": "LiaTheBunny",
+   "power": 258.88,
+   "rank": "R1"
+  },
+  {
+   "name": "Kaiser",
+   "power": 234.25,
+   "rank": "R1"
+  },
+  {
+   "name": "skylar",
+   "power": 148.76,
+   "rank": "R1"
+  }
+ ]
+}
